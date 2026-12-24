@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {filteredProfiles,emptyCatalog} from '../src/profileCatalog.ts';
+const profiles=['a','b','c'].map((id,i)=>({id,name:id,host:'127.0.0.1',port:2200+i,username:'fixture-user'}));
+const entries=[{profileId:'a',folderId:null,position:0,favorite:false,tags:[]},{profileId:'b',folderId:null,position:1,favorite:true,tags:[]},{profileId:'c',folderId:null,position:2,favorite:true,tags:[]}];
+const c={...emptyCatalog,profiles,entries,recent:[{profileId:'a',order:1},{profileId:'c',order:2}],recentRevision:2};
+assert.equal(filteredProfiles(c,'',null,false).map(p=>p.id).join(','),'a,b,c');
+assert.equal(filteredProfiles(c,'',null,false,true).map(p=>p.id).join(','),'c,a,b');
+assert.equal(filteredProfiles(c,'',null,true,true).map(p=>p.id).join(','),'c,b');
+assert.equal(filteredProfiles(c,'b',null,false,true).map(p=>p.id).join(','),'b');
+assert.equal(c.entries.map(e=>e.position).join(','),'0,1,2');
+console.log('PASS actual patched profileCatalog sort/filter, persisted position unchanged (source only).');

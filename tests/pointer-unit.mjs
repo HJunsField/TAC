@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {TabMotion,TAB_DRAG_THRESHOLD} from '../src/workbenchPointer.ts';
+assert.equal(TAB_DRAG_THRESHOLD,5);
+const m=new TabMotion({pointerId:7,clientX:10,clientY:10});
+assert.equal(m.update({pointerId:7,clientX:13,clientY:13}),false);
+assert.equal(m.update({pointerId:9,clientX:100,clientY:100}),false);
+assert.equal(m.update({pointerId:7,clientX:13,clientY:14}),true);
+assert.equal(m.update({pointerId:7,clientX:10,clientY:10}),true);
+assert.equal(m.update({pointerId:9,clientX:100,clientY:100}),false);
+assert.equal(m.moved,true);
+console.log('PASS pure state: 5px threshold, mismatched pointer ignored, drag remains until lifecycle cleanup.');

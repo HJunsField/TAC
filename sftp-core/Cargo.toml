@@ -1,0 +1,30 @@
+[package]
+name = "tac-sftp-core"
+version = "0.3.0"
+edition = "2021"
+publish = false
+
+[features]
+default = []
+fixture-mutations = []
+fixture-resume = []
+descriptor-probe = []
+held-transfer-probe = ["descriptor-probe"]
+
+[dependencies]
+tac-ssh-core = { path = "../core" }
+russh = "=0.66.2"
+russh-sftp = "=4.0.0"
+tokio = { version = "=1.55.0", features = ["rt-multi-thread","macros","net","io-util","time","sync","fs"] }
+tokio-util = { version = "=0.7.20", features = ["rt"] }
+zeroize = "=1.9.0"
+uuid = { version = "=1.29.3", features = ["v4"] }
+thiserror = "=2.0.21"
+sha2 = "0.11"
+
+[dev-dependencies]
+anyhow = "1"
+rand = "=0.10.5"
+
+[target.'cfg(windows)'.dev-dependencies]
+tac-native-handle-fixture={path="../native-handle",features=["held-folder-probe"]}

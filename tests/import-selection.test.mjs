@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const {selectedImport}=await import(pathToFileURL(process.argv[2]).href);
+const p={token:'native-review-fixture-token',expectedRevision:7,remainingSlots:2,issues:[],rows:[{rowId:'L1',line:1,name:'one',host:'127.0.0.1',port:2201,username:'fixture-user'},{rowId:'L5',line:5,name:'two',host:'127.0.0.1',port:2202,username:'fixture-user'}]};
+assert.deepEqual(selectedImport(p,7,['L5','L1'],true),{token:p.token,expectedRevision:7,selectedRowIds:['L1','L5'],confirmed:true});
+for(const ids of [[],['L9'],['L1','L1']])assert.equal(selectedImport(p,7,ids,true),null);
+assert.equal(selectedImport(p,8,['L1'],true),null);assert.equal(selectedImport(p,7,['L1'],false),null);
+assert.equal(selectedImport({...p,token:null},7,['L1'],true),null);assert.equal(selectedImport({...p,remainingSlots:1},7,['L1','L5'],true),null);
+assert.equal(selectedImport({...p,issues:[{line:1,reason:'fatal',fatal:true}]},7,['L1'],true),null);
+assert.equal(selectedImport({...p,rows:[p.rows[0],p.rows[0]]},7,['L1'],true),null);
+assert.equal(selectedImport({...p,issues:[{line:2,reason:'unsupported-block-directive',fatal:false}]},7,['L1'],true).selectedRowIds.length,1);
+console.log('PASS pure explicit selected-import policy: stale/revision/token/fatal/cap/duplicate/foreign selection rejected; no data persisted');

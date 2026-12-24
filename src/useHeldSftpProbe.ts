@@ -1,0 +1,42 @@
+import {useEffect,useRef,useState} from 'react';
+import {invoke} from '@tauri-apps/api/core';
+import {errorText} from './types';
+type Scope={sessionId:string;expectedLease:string;pageEpoch:string;visible:boolean;active:boolean;detached:boolean;busy:boolean};
+type Owner={sessionId:string;expectedLease:string};
+export type LocalPage={rootId:string;localEpoch:string;rows:{id:string;name:string;kind:'file'|'directory';size:number|null}[];truncated:boolean;canParent:boolean;skipped:number;uploadAvailable:boolean;address?:string};
+type RootReview={token:string;leaf:string;identity:string;generated:true};
+type TransferReview={token:string;direction:'upload'|'download';names:string[];noOverwrite:true};
+type Review=({kind:'root';value:RootReview}|{kind:'transfer';value:TransferReview;rootId:string;localEpoch:string;pageEpoch:string})&{owner:Owner};
+const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+function safeName(n:unknown):n is string{return typeof n==='string'&&n.length>0&&n.length<=2048&&!/[\u0000-\u001f\u007f-\u009f]/.test(n)}
+function validPage(p:LocalPage){return !!p&&uuid(p.rootId)&&uuid(p.localEpoch)&&Array.isArray(p.rows)&&p.rows.length<=512&&new Set(p.rows.map(r=>r.id)).size===p.rows.length&&p.rows.every(r=>uuid(r.id)&&safeName(r.name)&&(r.kind==='file'||r.kind==='directory')&&(r.size===null||Number.isSafeInteger(r.size)&&r.size>=0))&&typeof p.truncated==='boolean'&&typeof p.canParent==='boolean'&&Number.isSafeInteger(p.skipped)&&p.skipped>=0&&typeof p.uploadAvailable==='boolean'}
+function ownerOf(s:Scope):Owner{return{sessionId:s.sessionId,expectedLease:s.expectedLease}}
+function sameOwner(a:Owner,b:Owner){return a.sessionId===b.sessionId&&a.expectedLease===b.expectedLease}
+function allowed(s:Scope){return uuid(s.sessionId)&&uuid(s.expectedLease)&&s.visible&&s.active&&!s.detached}
+export function useHeldSftpProbe(scope:Scope,onError:(s:string)=>void,onJobs:(ids:string[])=>void){
+ const [supported,setSupported]=useState(false),[page,setPage]=useState<LocalPage|null>(null),[review,setReview]=useState<Review|null>(null),[working,setWorking]=useState(false),[unknown,setUnknown]=useState(false),[location,setLocation]=useState<string[]>([]),[navigationSerial,setNavigationSerial]=useState(0);
+ const latest=useRef(scope),alive=useRef(true),held=useRef<Review|null>(null),local=useRef<LocalPage|null>(null),pending=useRef(false),attempt=useRef(0),callbacks=useRef({onError,onJobs});latest.current=scope;callbacks.current={onError,onJobs};
+ function updateReview(r:Review|null){held.current=r;if(alive.current)setReview(r)}
+ function updatePage(p:LocalPage|null){local.current=p;if(alive.current)setPage(p)}
+ async function discard(r:Review){try{await invoke('held_discard',{req:{...r.owner,token:r.value.token}})}catch{ /* expired/stale lease already invalid; never retry or claim discard proof */ }}
+ useEffect(()=>{alive.current=true;let live=true;invoke<boolean>('held_supported').then(v=>{if(live)setSupported(v===true)}).catch(()=>{});return()=>{live=false;alive.current=false;attempt.current++;const r=held.current;held.current=null;if(r)void discard(r)}},[]);
+ useEffect(()=>{attempt.current++;const r=held.current;if(r){updateReview(null);void discard(r)}updatePage(null);setLocation([]);setUnknown(false)},[scope.sessionId,scope.expectedLease,scope.detached]);
+ useEffect(()=>{attempt.current++;const r=held.current;if(r&&(!scope.visible||!scope.active||r.kind==='transfer'&&r.pageEpoch!==scope.pageEpoch)){updateReview(null);void discard(r)}},[scope.visible,scope.active,scope.pageEpoch]);
+ function start(){const s=latest.current;if(!supported||pending.current||s.busy||!allowed(s)||held.current||unknown)return null;pending.current=true;setWorking(true);return{owner:ownerOf(s),pageEpoch:s.pageEpoch,seq:++attempt.current}}
+ function current(t:{owner:Owner;pageEpoch:string;seq:number},remote=false){const s=latest.current;return alive.current&&attempt.current===t.seq&&allowed(s)&&sameOwner(t.owner,s)&&(!remote||s.pageEpoch===t.pageEpoch)}
+ function finish(){pending.current=false;if(alive.current)setWorking(false)}
+ function failure(e:unknown){if(alive.current)callbacks.current.onError(errorText(e))}
+ async function prepareRoot(){const t=start();if(!t)return;try{const r=await invoke<RootReview>('held_prepare_root',{req:{...t.owner,confirmed:true}});const good=r&&uuid(r.token)&&safeName(r.leaf)&&safeName(r.identity)&&r.generated===true;if(!good)throw Error('invalid generated folder receipt');const item:Review={kind:'root',owner:t.owner,value:r};if(!current(t)){await discard(item);return}updateReview(item)}catch(e){failure(e)}finally{finish()}}
+ async function navigate(action:'refresh'|'parent'|'enter'|'address',entryId?:string,address?:string){const p=local.current;if(!p||action==='address'&&(typeof address!=='string'||!address.trim()||address.length>512||/[\u0000-\u001f\u007f]/.test(address))||action==='parent'&&!p.canParent||action==='enter'&&!p.rows.some(r=>r.id===entryId&&r.kind==='directory'))return;const t=start();if(!t)return;try{const n=await invoke<LocalPage>('held_navigate',{req:{...t.owner,rootId:p.rootId,localEpoch:p.localEpoch,action,...(action==='address'?{address}:{entryId:entryId??null})}});if(!validPage(n)||n.rootId!==p.rootId)throw Error('invalid local listing receipt');if(current(t)&&local.current===p){updatePage(n);const name=p.rows.find(r=>r.id===entryId)?.name;setLocation(old=>action==='address'&&typeof n.address==='string'?[old[0]??'fixture',...n.address.split('/').filter(Boolean)]:action==='parent'?old.slice(0,-1):action==='enter'&&name?[...old,name]:old)}}catch(e){if(current(t)){if(/stale|lease|owner|generation|changed/i.test(String(e)))updatePage(null);failure(e)}}finally{if(alive.current)setNavigationSerial(v=>v+1);finish()}}
+ async function prepareTransfer(direction:'upload'|'download',ids:string[]){const p=local.current,s=latest.current;if(!p||!uuid(s.pageEpoch)||!ids.length||ids.length>32||new Set(ids).size!==ids.length||ids.some(i=>!uuid(i))||direction==='upload'&&(!p.uploadAvailable||ids.some(i=>!p.rows.some(r=>r.id===i&&r.kind==='file'))))return;const t=start();if(!t)return;try{const v=await invoke<TransferReview>('held_prepare_transfer',{req:{...t.owner,rootId:p.rootId,localEpoch:p.localEpoch,pageEpoch:t.pageEpoch,direction,ids:[...ids]}});if(!v||!uuid(v.token)||v.direction!==direction||v.noOverwrite!==true||!Array.isArray(v.names)||v.names.length!==ids.length||v.names.some(n=>!safeName(n)))throw Error('invalid transfer review receipt');const item:Review={kind:'transfer',owner:t.owner,rootId:p.rootId,localEpoch:p.localEpoch,pageEpoch:t.pageEpoch,value:v};if(!current(t,true)||local.current!==p){await discard(item);return}updateReview(item)}catch(e){failure(e)}finally{finish()}}
+ async function cancel(){const r=held.current;if(!r||pending.current)return;updateReview(null);pending.current=true;setWorking(true);try{await discard(r)}finally{finish()}}
+ async function confirm(){const r=held.current,p=local.current,s=latest.current;if(!r||pending.current||s.busy||!allowed(s)||!sameOwner(r.owner,s)||unknown)return;
+  if(r.kind==='transfer'&&(!p||p.rootId!==r.rootId||p.localEpoch!==r.localEpoch||s.pageEpoch!==r.pageEpoch)){updateReview(null);void discard(r);return}
+  pending.current=true;setWorking(true);updateReview(null);const t={owner:r.owner,pageEpoch:s.pageEpoch,seq:++attempt.current};try{
+   if(r.kind==='root'){const n=await invoke<LocalPage>('held_confirm_root',{req:{...r.owner,token:r.value.token,identity:r.value.identity,confirmed:true}});if(!validPage(n))throw Error('invalid folder receipt');if(current(t)){updatePage(n);setLocation([r.value.leaf])}}
+   else{const ids=await invoke<string[]>('held_confirm_transfer',{req:{...r.owner,rootId:r.rootId,localEpoch:r.localEpoch,pageEpoch:r.pageEpoch,token:r.value.token,confirmed:true}});if(!Array.isArray(ids)||ids.length!==r.value.names.length||new Set(ids).size!==ids.length||ids.some(i=>!uuid(i)))throw Error('invalid transfer enqueue receipt');if(alive.current&&sameOwner(r.owner,latest.current))callbacks.current.onJobs(ids);else if(alive.current)callbacks.current.onError('이전 연결의 전송 접수 결과는 해당 연결에서 확인하세요.')}
+  }catch(e){if(alive.current){if(r.kind==='transfer'){setUnknown(true);callbacks.current.onError(errorText(e)+' · 전송 결과 확인 필요; 자동 재시도하지 않습니다.')}else{updatePage(null);failure(e)}}}
+  finally{finish()}
+ }
+ return{supported,page,review,working,unknown,location,navigationSerial,prepareRoot,navigate,prepareTransfer,cancel,confirm}
+}

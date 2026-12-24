@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {filteredProfiles,emptyCatalog} from '../src/profileCatalog.ts';
+const a={id:'a',name:'Alpha',host:'ssh.test',port:22,username:'shell',sftp:{host:'files.test',port:2222,username:'transfer',generation:'dummy'}};
+const b={id:'b',name:'Beta',host:'metadata.test',port:22,username:'demo'};
+const c={...emptyCatalog,profiles:[a,b],entries:[{profileId:'a',folderId:null,position:0,favorite:true,tags:[]},{profileId:'b',folderId:null,position:1,favorite:false,tags:[]}]};
+for(const q of ['SFTP','files.test','transfer 2222','SSH shell SFTP'])assert.deepEqual(filteredProfiles(c,q,null,false).map(x=>x.id),['a']);
+assert.deepEqual(filteredProfiles(c,'SFTP',null,true).map(x=>x.id),['a']);
+assert.deepEqual(filteredProfiles({...c,profiles:[{...a,sftp:null},b]},'SFTP',null,false),[]);
+assert.equal(c.profiles[0].host,'ssh.test');assert.equal(c.profiles.length,2);
+console.log('PASS saved SFTP metadata search, same profile identity, removal and favorites (source only).');

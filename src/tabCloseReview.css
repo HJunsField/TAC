@@ -1,0 +1,11 @@
+/* A05 contextual close review; no new permanent toolbar. */
+.tab-close-context-divider{height:1px;background:var(--line);margin:5px 0}
+.tree-context-menu{max-height:calc(100vh - 12px);overflow:auto}
+.tab-close-panel{display:flex;flex-direction:column;gap:8px}
+.tab-close-modes{display:flex;flex-wrap:wrap;gap:9px 12px;border:1px solid var(--line);border-radius:5px;padding:8px;margin:0}
+.tab-close-modes .check{margin:0;font-size:12px}
+.tab-close-rows{display:flex;flex-direction:column;gap:3px;min-height:45px;overflow:auto}
+.tab-close-row{display:flex;gap:8px;padding:6px 3px;border-bottom:1px solid var(--line);font-size:12px}
+.tab-close-row .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab-close-row .muted{flex:none;font-size:11px}
+.tab-close-summary{margin:0}

@@ -1,0 +1,1 @@
+{"main":{"identifier":"main","description":"Single approved local Workbench window; no filesystem, shell, network or process plugins","local":true,"windows":["main"],"permissions":["core:default"]}}

@@ -1,0 +1,8 @@
+
+.paste-review-overlay{position:fixed;inset:0;z-index:39;background:#0008;display:grid;place-items:center;padding:16px;color:var(--text)}
+.paste-review-panel{width:min(580px,96vw);display:flex;flex-direction:column;max-height:calc(100vh - 32px);min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 12px 36px #0005;overflow:auto}
+.paste-review-panel>header,.paste-review-panel>footer{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--bar);height:auto;flex:none}
+.paste-review-panel>header{justify-content:space-between;border-bottom:1px solid var(--line)}.paste-review-panel h2{margin:0;font-size:15px}.paste-review-panel>footer{justify-content:flex-end;border-top:1px solid var(--line)}
+.paste-review-info{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;color:var(--muted);font-size:12px}.paste-target{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paste-review-text{margin:0 14px 12px;min-height:100px;height:188px;max-height:44vh;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:6px;color:var(--text);font:13px/1.5 Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace;padding:9px}
+.paste-review-text:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.paste-review-note{margin:0 14px 10px;border-left:2px solid var(--accent);padding-left:7px;font-size:12px;color:var(--text)}

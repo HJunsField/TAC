@@ -1,0 +1,29 @@
+/* Standalone Serial profile window, not a generic tree/dialog layout override. */
+.app .connect.serial-profile-window:not([data-tac-task-window=minimized]){
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;padding:10px 12px;overflow:hidden;min-width:0
+}
+.app .serial-profile-window:not([data-tac-task-window=minimized])>[data-tac-task-title]{
+ position:static;min-height:28px;height:28px;flex:0 0 28px;margin:0;gap:2px
+}
+.app .serial-profile-window:not([data-tac-task-window=minimized])>[data-tac-task-title] h2{font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .serial-profile-window .serial-profile-standalone{
+ flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;min-width:0;margin:0;padding:0;border:0;gap:6px;overflow:hidden
+}
+.serial-profile-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex:none}
+.app .serial-profile-window .serial-profile-toolbar{height:28px;margin:0;padding:0 1px;font-size:12px}
+.app .serial-profile-window :is(.serial-profile-new,.serial-profile-edit,.serial-profile-draft .row button){height:28px;min-height:28px;padding:0 8px;font-size:12px;white-space:nowrap;flex:none;border-radius:5px}
+.app .serial-profile-window .serial-profile-body{flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;display:block;padding:0 2px 2px}
+.app .serial-profile-window .serial-profile-list{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0}
+.app .serial-profile-window .serial-profile-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;align-items:center;gap:7px;padding:5px 0;margin:0;min-height:38px;border-bottom:1px solid var(--line);font-size:12px}
+.app .serial-profile-window .serial-profile-row>.grow{display:none}
+.app .serial-profile-window .serial-profile-row>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;min-width:0}
+.app .serial-profile-window .serial-profile-row>.muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;min-width:0}
+.app .serial-profile-window .serial-profile-empty{margin:3px 0;font-size:12px;padding:6px 2px}
+.app .serial-profile-window .serial-profile-draft{margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:6px;display:grid;gap:7px;min-width:0;background:var(--field)}
+.app .serial-profile-window .serial-profile-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 9px;min-width:0}
+.app .serial-profile-window .serial-profile-draft label{margin:0;gap:3px;font-size:12px;line-height:1.35;min-width:0}
+.app .serial-profile-window .serial-profile-draft label.row{display:flex;align-items:center;flex-direction:row;gap:5px;margin:3px 0}
+.app .serial-profile-window .serial-profile-draft :is(input:not([type=checkbox]),select){height:28px;min-height:28px;width:100%;box-sizing:border-box;padding:3px 6px;font-size:12px}
+.app .serial-profile-window .serial-profile-draft select{padding-right:27px}
+.app .serial-profile-window .serial-profile-draft p{margin:0;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.app .serial-profile-window .serial-profile-draft>.row:last-of-type{justify-content:flex-end}

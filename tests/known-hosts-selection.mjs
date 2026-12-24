@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {pinIdentity,filteredPins,selectedForImport,MAX_FILE_BYTES,PAGE_SIZE} from '../src/knownHostsTypes.ts';
+const pin=(port,fp)=>({host:'localhost',port,algorithm:'ssh-ed25519',fingerprint:fp});
+const a=pin(22,'SHA256:OLD'),b=pin(2222,'SHA256:NEW');
+const rows=[{id:'a',pin:a,status:'new',previousFingerprint:null},{id:'b',pin:b,status:'replace',previousFingerprint:'SHA256:OLD'}];
+assert.notEqual(pinIdentity(a),pinIdentity(b));assert.equal(filteredPins([a,b],'2222').length,1);
+assert.equal(filteredPins([a,b],'SHA256:old').length,1);assert.equal(filteredPins([a,b],'ssh-ed25519').length,2);
+assert.equal(selectedForImport(rows,{}),null);
+assert.deepEqual(selectedForImport(rows,{a:''}),[{id:'a',typed_previous:null}]);
+assert.equal(selectedForImport(rows,{b:''}),null);assert.equal(selectedForImport(rows,{b:'SHA256:WRONG'}),null);
+assert.deepEqual(selectedForImport(rows,{b:'SHA256:OLD'}),[{id:'b',typed_previous:'SHA256:OLD'}]);
+assert.deepEqual(selectedForImport(rows,{a:'',b:'SHA256:OLD'}),[{id:'a',typed_previous:null},{id:'b',typed_previous:'SHA256:OLD'}]);
+assert.equal(selectedForImport(rows,{foreign:'x'}),null);
+assert.equal(MAX_FILE_BYTES,1048576);assert.equal(PAGE_SIZE,40);
+console.log('PASS 13 source-only selection/filter/limit assertions. Native gate, storage, UI and file picker NOT tested.');

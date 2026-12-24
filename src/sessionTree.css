@@ -1,0 +1,100 @@
+/* Workbench neutral UI controls; xterm native canvas and custom cursor untouched. */
+.app{color-scheme:dark;--scroll-thumb:#697582;--scroll-hover:#8995a0;--control-accent:#93c5b0}
+.app.light{color-scheme:light;--scroll-thumb:#9ca7b1;--scroll-hover:#7b8793;--control-accent:#286b57}
+.app *{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+.app ::-webkit-scrollbar{width:8px;height:8px}
+.app ::-webkit-scrollbar-track{background:transparent}
+.app ::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:2px solid transparent;background-clip:padding-box;border-radius:8px}
+.app ::-webkit-scrollbar-thumb:hover{background-color:var(--scroll-hover)}
+.app select,.app select option{background-color:var(--field);color:var(--text)}
+.app select{border:1px solid var(--line);border-radius:5px;accent-color:var(--control-accent)}
+.app input[type=checkbox],.app input[type=radio]{accent-color:var(--control-accent)}
+.app .home-shortcut-panel,.app .home-connection-card{background:var(--panel);border-color:var(--line)}
+.app .home-shortcut-item:hover,.app .home-connection-card:hover:not(:disabled){background:var(--hover)}
+.side-search{margin:4px 12px 7px}
+.side-search input{padding:6px 2px}
+.tree-toolbar{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);padding:2px 11px 2px 13px}
+.tree-toolbar .icon{height:26px;width:28px}
+.session-tree{padding:0 5px;min-height:0;overflow:auto}
+.tree-folder{width:100%;display:flex;align-items:center;gap:6px;text-align:left;padding:5px 8px;min-height:29px;border-radius:4px;font-size:12px;color:var(--text)}
+.tree-folder svg{width:15px;height:15px;color:var(--muted)}
+.tree-folder .tree-chevron{color:var(--muted);width:12px;flex:none}
+.tree-name{overflow:hidden;text-overflow:ellipsis}
+.tree-folder.drop-target{box-shadow:inset 0 0 0 1px var(--accent);background:var(--select)}
+.tree-profile{padding-right:3px;min-width:0}
+.tree-profile .host{padding:5px 8px;min-height:38px;overflow:hidden}
+.tree-profile .host strong{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.open-section{width:100%;text-align:left;flex:none;border-top:1px solid var(--line);align-items:center}
+.open-list{max-height:35%;overflow:auto}
+.tree-context-menu{position:fixed;z-index:60;min-width:170px;max-width:185px;max-height:calc(100vh - 12px);overflow:auto;padding:4px;border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px #0004;background:var(--panel);color:var(--text)}
+.tree-context-menu button{display:block;text-align:left;width:100%;padding:6px 9px;border-radius:4px;font-size:12px}
+.tree-dialog{z-index:61}
+.tree-dialog-panel{width:min(660px,94vw);max-height:88vh;overflow:auto;display:grid;gap:8px}
+.tree-dialog-panel form{display:grid;gap:10px}
+.tree-dialog-panel label{display:grid;gap:5px}
+.tree-dialog-panel label.check{display:flex;align-items:center;gap:7px}
+.tree-dialog-panel input[type=checkbox]{width:15px;height:15px;flex:none}
+.tree-error{padding:6px 10px;margin:0;overflow-wrap:anywhere}
+.session-head>.icon{width:32px;height:30px;border-radius:5px}
+.session-head>.icon[aria-expanded=true]{background:var(--select);color:var(--accent)}
+.tab-scroll{min-width:0;overflow-x:auto;overflow-y:hidden}
+.tab-scroll .tab{flex:0 0 auto;min-width:0;max-width:230px}
+.tab-scroll .tab-select{min-width:0;overflow:hidden}
+.tab-scroll .tab-select>span:not(.badge){overflow:hidden;text-overflow:ellipsis}
+.tab-scroll .tab .close{flex:none}
+.tree-count{margin-left:auto;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.app .tree-favorite{color:#e0b652;display:inline!important}
+.app.light .tree-favorite{color:#9a6a00}
+.app ::-webkit-scrollbar-button{display:none;width:0;height:0}
+/* Chromium/WebView2: standard non-auto scrollbar properties override custom
+ * WebKit scrollbar pseudos. Scope to the overflowing Properties panel. */
+@supports selector(::-webkit-scrollbar){
+ .app .profile-editor{scrollbar-width:auto;scrollbar-color:auto}
+ .app .profile-editor::-webkit-scrollbar{width:8px;height:8px}
+ .app .profile-editor::-webkit-scrollbar-button{display:none;width:0;height:0}
+}
+
+.tree-profile.tree-selected{background:var(--select);border-radius:5px}.tree-profile.tree-selected .host{color:var(--accent)}
+
+.tree-delete-rows{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px}.tree-delete-row{align-items:flex-start;padding:6px;margin:0}.tree-delete-row span{min-width:0}.tree-delete-row small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.tree-reviewed-delete .actions{margin-top:10px}
+
+/* v0.43 user correction: controls align right with numeric tree count column. */
+.app{--control-accent:var(--accent)}
+.app.light{--control-accent:var(--accent);--scroll-thumb:#a39b90;--scroll-hover:#80776c}
+.side-head{padding-right:9px}
+.side-head>.icon{height:28px;width:28px}
+.tree-toolbar{padding-right:9px}
+.tree-toolbar-actions{display:flex;align-items:center;gap:1px;flex:none}
+.tree-toolbar-actions .icon{width:28px;height:28px}
+.tree-toolbar-actions .icon[aria-pressed=true]{background:var(--select);color:var(--accent)}
+.tree-folder{padding-right:14px}
+.open-section{padding-right:19px}
+.serial-profile-direct{margin-top:5px;border-top:1px solid var(--line);border-radius:0;padding-left:9px;color:var(--muted)}
+.app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.app textarea,.app select{background-color:var(--field);border-color:var(--line);color:var(--text)}
+.app input::placeholder,.app textarea::placeholder{color:var(--muted);opacity:.85}
+.app .search input{background:transparent!important;border:0}
+.app select option,.app select optgroup{background:var(--field);color:var(--text)}
+.app input[type=checkbox],.app input[type=radio]{appearance:none;width:15px;height:15px;min-width:15px;margin:0 3px 0 0;border:1px solid var(--muted);border-radius:3px;background:var(--field);padding:0;display:inline-grid;place-content:center;vertical-align:middle;flex:none}
+.app input[type=radio]{border-radius:50%}
+.app input[type=checkbox]:checked,.app input[type=radio]:checked{background:var(--accent);border-color:var(--accent)}
+.app input[type=checkbox]:checked::after{content:"";width:7px;height:4px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(-45deg) translateY(-1px)}
+.app input[type=radio]:checked::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--bg)}
+.app input[type=checkbox]:disabled,.app input[type=radio]:disabled{opacity:.55}
+.app input[type=checkbox]:focus-visible,.app input[type=radio]:focus-visible,.app select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(forced-colors:active){.app input[type=checkbox],.app input[type=radio]{appearance:auto}}
+.profile-metadata-settings{margin-left:auto}
+.app.light{--scroll-thumb:#a4a6a8;--scroll-hover:#74787b}
+.app.light .home-connection-card,.app.light .home-shortcut-panel{background:var(--field)}
+.app.light .home-connection-card:hover:not(:disabled),.app.light .home-shortcut-item:hover{background:var(--hover)}
+
+/* v0.66 cross-engine candidate: remove UA painting only on app controls. */
+.app button:not(.xterm button){-webkit-appearance:none;appearance:none;-webkit-text-fill-color:currentColor}
+.app .primary{background-color:var(--accent)!important;color:var(--bg)!important;-webkit-text-fill-color:currentColor}
+.app select{-webkit-appearance:none;appearance:none;background-color:var(--field);color:var(--text);-webkit-text-fill-color:currentColor}
+.app select:not([multiple]):not([size]){padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:right 12px center,right 8px center;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
+.app input[type=checkbox],.app input[type=radio]{-webkit-appearance:none;appearance:none}
+.app select:disabled{opacity:.65;cursor:default}
+.app select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(forced-colors:active){.app button:not(.xterm button),.app select,.app input[type=checkbox],.app input[type=radio]{-webkit-appearance:auto;appearance:auto;-webkit-text-fill-color:currentColor}.app select:not([multiple]):not([size]){background-image:none}}
+
+.tree-profile-delete strong,.tree-profile-delete small{display:block;overflow-wrap:anywhere}.tree-profile-delete small{color:var(--muted);margin:3px 0 8px}.tree-reviewed-delete .tree-delete-summary{margin:8px 0 5px}.tree-delete-summary-count{display:flex;justify-content:space-between;gap:8px;margin:0 0 5px;color:var(--muted);font-size:11px}.tree-reviewed-delete .actions{flex-wrap:wrap}.tree-reviewed-delete .tree-delete-refresh[hidden]{display:none}

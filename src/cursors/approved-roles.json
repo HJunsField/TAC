@@ -1,0 +1,122 @@
+[
+  {
+    "role": "default",
+    "hot": [
+      3,
+      3
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "fallback": "default"
+  },
+  {
+    "role": "pointer",
+    "hot": [
+      9,
+      3
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "fallback": "pointer"
+  },
+  {
+    "role": "text",
+    "hot": [
+      10,
+      10
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "fallback": "text"
+  },
+  {
+    "role": "grab",
+    "hot": [
+      10,
+      10
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "fallback": "grab"
+  },
+  {
+    "role": "grabbing",
+    "hot": [
+      10,
+      10
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "fallback": "grabbing"
+  },
+  {
+    "role": "move",
+    "hot": [
+      10,
+      10
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "fallback": "move"
+  },
+  {
+    "role": "col-resize",
+    "hot": [
+      10,
+      10
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "fallback": "col-resize"
+  },
+  {
+    "role": "row-resize",
+    "hot": [
+      10,
+      10
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "fallback": "row-resize"
+  },
+  {
+    "role": "nwse-resize",
+    "hot": [
+      10,
+      10
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "fallback": "nwse-resize"
+  },
+  {
+    "role": "nesw-resize",
+    "hot": [
+      10,
+      10
+    ],
+    "size": [
+      21,
+      21
+    ],
+    "fallback": "nesw-resize"
+  }
+]

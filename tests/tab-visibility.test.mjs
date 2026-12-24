@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {hideViews,revealView,visibleTabOrder} from '../src/tabVisibility.ts';
+import {pairSplit} from '../src/splitLayout.ts';
+const order=['ssh:a','sftp:a','ssh:b','serial:mock'],start={order,hidden:new Set(),selected:'ssh:a',split:pairSplit('a','sftp:a','row')};
+const one=hideViews(start,'ssh:a','current');assert.equal(one.selected,'sftp:a');assert.equal(one.split,null);assert.deepEqual(visibleTabOrder(one),['sftp:a','ssh:b','serial:mock']);assert.equal(one.order,order);assert.equal(start.hidden.size,0);
+const two=hideViews(one,'sftp:a','current');assert.equal(two.selected,'ssh:b');assert.equal(two.order,order);
+const all=hideViews(two,'ssh:b','all');assert.equal(all.selected,null);assert.equal(all.split,null);assert.equal(all.hidden.size,4);assert.equal(all.order,order);
+const reopen=revealView(all,'sftp:a');assert.deepEqual(visibleTabOrder(reopen),['sftp:a']);assert.equal(reopen.selected,'sftp:a');assert.equal(reopen.order,order);assert.equal(reopen.split,null);assert.equal(revealView(all,'ssh:foreign'),null);assert.equal(hideViews(all,'ssh:a','current'),null);
+assert.equal(hideViews({...start,order:['ssh:a','ssh:a']},'ssh:a','all'),null);
+console.log('PASS view-only hide/reveal protocol keys, mixed split pane removal, visible survivor/Home, canonical actor order unchanged');

@@ -1,0 +1,101 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {invoke} from '@tauri-apps/api/core';
+import {errorText,type SavedSerial} from './types';
+import './serialEnhancement.css';
+import {sameTarget,type CloseTarget,type Mode,type CloseReceipt,type RegisterClose} from './tabClosePolicy';
+type Settings={baud:number;dataBits:number;parity:string;stopBits:string;flow:string;lineEnding:string;localEcho:boolean};
+type Snap={id:string;fixture:string;settings:Settings;phase:'opening'|'open'|'closing'|'closed'|'failed';detail:string;rxBytes:number;txBytes:number;echoBytes:number;undeliveredRx:number;undeliveredEcho:number};
+type Chunk={stream:'received'|'echo';offset:number;unixMillis:number;bytes:number[]};
+type Receipt={status:string;detail:string;bytesWritten:number;totalBytes:number};
+type Pins={cts:boolean|null;dsr:boolean|null;ri:boolean|null;cd:boolean|null};
+type Session={snap:Snap;chunks:Chunk[];dropped:number;drained:boolean;receipt?:Receipt;pins?:Pins};
+const CAP=64*1024;
+const stamp=(ms:number)=>new Date(ms).toISOString();
+const settingsText=(s:Settings)=>`${s.baud} baud · ${s.dataBits}/${s.parity.toUpperCase()}/${s.stopBits} · ${s.flow.toUpperCase()} · EOL ${s.lineEnding.toUpperCase()} · Echo ${s.localEcho?'ON':'OFF'}`;
+
+const hex=(bytes:number[])=>bytes.map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+const safeAscii=(bytes:number[])=>bytes.map(b=>b===13?'␍':b===10?'␊':b>=32&&b<=126?String.fromCharCode(b):'·').join('');
+const terminal=(s:Snap)=>s.phase==='closed'||s.phase==='failed';
+const sameSnap=(a:Snap,b:Snap)=>a.id===b.id&&a.fixture===b.fixture&&a.phase===b.phase&&a.detail===b.detail&&a.rxBytes===b.rxBytes&&a.txBytes===b.txBytes&&a.echoBytes===b.echoBytes&&a.undeliveredRx===b.undeliveredRx&&a.undeliveredEcho===b.undeliveredEcho;
+function tailHex(chunks:Chunk[],stream:'received'|'echo'){const bytes:number[]=[];for(let i=chunks.length-1;i>=0&&bytes.length<128;i--){const c=chunks[i];if(c.stream!==stream)continue;bytes.unshift(...c.bytes.slice(Math.max(0,c.bytes.length-(128-bytes.length))))}return hex(bytes)}
+export default function SerialView({visible,onClose,saved,onClearSaved,registerClose}:{registerClose?:RegisterClose;visible:boolean;onClose:()=>void;saved?:SavedSerial|null;onClearSaved:()=>void}){
+ const [sessions,setSessions]=useState<Session[]>([]),sessionsRef=useRef<Session[]>([]),[active,setActive]=useState<string|null>(null),[alert,setAlert]=useState(''),[busy,setBusy]=useState(false);
+ const [sendMode,setSendMode]=useState<'ascii'|'hex'>('ascii'),[displayMode,setDisplayMode]=useState<'ascii'|'hex'>('ascii');
+ const [pending,setPending]=useState<Record<string,{requestId:string;cancelRequested:boolean}>>({}),pendingRef=useRef<Record<string,{requestId:string;cancelRequested:boolean}>>({});
+ function updatePending(id:string,next:{requestId:string;cancelRequested:boolean}|null){const p={...pendingRef.current};if(next)p[id]=next;else delete p[id];pendingRef.current=p;setPending(p)}
+
+ const selected=sessions.find(s=>s.snap.id===active);const selectedPending=selected?pending[selected.snap.id]:undefined;sessionsRef.current=sessions;const rootEl=useRef<HTMLDivElement>(null),pollCount=useRef(0),renderCount=useRef(0);renderCount.current++;const hasPollTargets=sessions.some(s=>!terminal(s.snap)||!s.drained);
+  const bulkInstance=useRef(''),bulkMounted=useRef(true);if(!bulkInstance.current)bulkInstance.current=crypto.randomUUID();
+ useEffect(()=>{bulkMounted.current=true;return()=>{bulkMounted.current=false}},[]);
+ const liveCount=sessions.filter(s=>!terminal(s.snap)).length,retainedCount=sessions.length-liveCount;
+ const bulkTarget:CloseTarget={key:'serial:mock',kind:'serial',id:'mock',instance:bulkInstance.current,identity:JSON.stringify(sessions.map(s=>[s.snap.id,s.snap.phase,s.drained,!!pending[s.snap.id]]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])))),title:'Serial Console',state:liveCount?(retainedCount?'mixed':'live'):'retained',liveCount,retainedCount,blocked:busy||Object.keys(pending).length?'시리얼 작업 중':sessions.some(s=>s.snap.phase==='opening'||s.snap.phase==='closing'||terminal(s.snap)&&!s.drained)?'종료/출력 확인 중':null};
+ const bulkTargetRef=useRef(bulkTarget);bulkTargetRef.current=bulkTarget;
+ const bulkExecute=useRef<(e:CloseTarget,m:Mode)=>Promise<CloseReceipt>>(async e=>({key:e.key,instance:e.instance,identity:e.identity,confirmed:false,removed:false,ended:0,reason:'controller unavailable'}));
+ function waitSerial(check:()=>boolean,limit=7000){return new Promise<boolean>(resolve=>{const end=Date.now()+limit;const next=()=>{if(!bulkMounted.current||Date.now()>=end){resolve(false);return}if(check()){resolve(true);return}setTimeout(next,50)};next()})}
+ bulkExecute.current=async(expected,mode)=>{
+   const base={key:expected.key,instance:expected.instance,identity:expected.identity};let ended=0;
+   const current=bulkTargetRef.current;
+   if(!bulkMounted.current||!sameTarget(expected,current)||current.blocked||mode==='retained-only'&&current.liveCount||mode==='end-retain'&&!current.liveCount)return {...base,confirmed:false,removed:false,ended,reason:'시리얼 대상 또는 연결 상태 변경'};
+   const ids=sessionsRef.current.map(s=>s.snap.id),live=sessionsRef.current.filter(s=>!terminal(s.snap)).map(s=>s.snap.id);
+   setBusy(true);
+   try{
+     for(const id of live){if(!bulkMounted.current||pendingRef.current[id]||!sessionsRef.current.some(s=>s.snap.id===id&&!terminal(s.snap)))throw Error('stale serial worker');
+       const snap=await invoke<Snap>('serial_disconnect',{sessionId:id});if(snap.id!==id||!terminal(snap))throw Error('serial close not acknowledged');
+       setSessions(old=>old.map(s=>s.snap.id===id?{...s,snap,drained:false}:s));ended++;
+     }
+     if(!await waitSerial(()=>ids.every(id=>sessionsRef.current.some(s=>s.snap.id===id&&terminal(s.snap)&&s.drained&&!pendingRef.current[id]))&&sessionsRef.current.every(s=>ids.includes(s.snap.id))))throw Error('serial drain not acknowledged');
+     if(mode==='end-retain')return {...base,confirmed:true,removed:false,ended};
+     for(const id of ids){if(!bulkMounted.current||!sessionsRef.current.some(s=>s.snap.id===id&&terminal(s.snap)&&s.drained&&!pendingRef.current[id]))throw Error('stale retained serial worker');
+       await invoke('serial_forget',{sessionId:id});setSessions(old=>old.filter(s=>s.snap.id!==id));setActive(old=>old===id?null:old);
+       if(!await waitSerial(()=>!sessionsRef.current.some(s=>s.snap.id===id)))throw Error('serial removal not acknowledged');
+     }
+     if(!bulkMounted.current||sessionsRef.current.length)throw Error('serial tab not empty');
+     onClose();return {...base,confirmed:true,removed:true,ended};
+   }catch{if(bulkMounted.current)setAlert('일부 시리얼 종료 확인이 필요합니다.');return {...base,confirmed:false,removed:false,ended,reason:'시리얼 '+ended+'개 연결 종료 확인 · 나머지 상태 재확인 필요'}}
+   finally{if(bulkMounted.current)setBusy(false)}
+ };
+ const bulkSignature=JSON.stringify(bulkTarget);
+ useEffect(()=>{registerClose?.(bulkTarget.key,{target:bulkTarget,perform:(e,m)=>bulkExecute.current(e,m)},bulkInstance.current)},[registerClose,bulkSignature]);
+ useEffect(()=>{const instance=bulkInstance.current;return()=>registerClose?.('serial:mock',null,instance)},[registerClose]);
+ // Stop scheduler only after every worker is terminal and its final chunks
+ // drained. Active/closing sessions retain original 70/200ms cadence.
+ useEffect(()=>{if(!hasPollTargets)return;let alive=true,running=false;const tick=async()=>{if(running)return;running=true;try{
+   const targets=sessionsRef.current.filter(s=>!terminal(s.snap)||!s.drained);
+   for(const session of targets){try{
+     pollCount.current++;if(document.documentElement.dataset.tacG03Test==='1'&&rootEl.current)rootEl.current.dataset.pollCount=String(pollCount.current);
+     const p=await invoke<{snapshot:Snap;chunks:Chunk[]}>('serial_poll',{sessionId:session.snap.id});if(!alive)break;
+     setSessions(old=>{let changed=false;const next=old.map(s=>{
+       if(s.snap.id!==p.snapshot.id)return s;
+       const drained=terminal(p.snapshot)&&p.chunks.length===0;
+       if(!p.chunks.length&&s.drained===drained&&sameSnap(s.snap,p.snapshot))return s;
+       changed=true;let chunks=s.chunks,dropped=s.dropped;
+       if(p.chunks.length){chunks=[...s.chunks,...p.chunks];let total=chunks.reduce((n,c)=>n+c.bytes.length,0);while(total>CAP&&chunks.length){total-=chunks[0].bytes.length;dropped+=chunks[0].bytes.length;chunks=chunks.slice(1)}}
+       return {...s,snap:p.snapshot,chunks,dropped,drained};
+     });return changed?next:old});
+   }catch(e){if(alive&&errorText(e)!=='mock session busy')setAlert(errorText(e))}}
+ }finally{running=false}};void tick();const interval=setInterval(tick,visible?70:200);return()=>{alive=false;clearInterval(interval)}},[visible,hasPollTargets]);
+ async function open(ev:React.FormEvent<HTMLFormElement>){ev.preventDefault();if(busy)return;const d=new FormData(ev.currentTarget);setAlert('');setBusy(true);try{
+   const settings=saved?.settings;
+   const snap=await invoke<Snap>('serial_open',{req:{fixture:saved?.fixture??String(d.get('fixture')),baud:settings?.baud??Number(d.get('baud')),data_bits:settings?.dataBits??Number(d.get('dataBits')),parity:settings?.parity??String(d.get('parity')),stop_bits:settings?.stopBits??Number(d.get('stopBits')),flow:settings?.flow??String(d.get('flow')),line_ending:settings?.lineEnding??String(d.get('lineEnding')),local_echo:settings?.localEcho??Boolean(d.get('localEcho')),confirmed:true,saved_profile_id:saved?.id??null,saved_generation:saved?.generation??null}});
+   setSessions(old=>[...old,{snap,chunks:[],dropped:0,drained:false}]);setActive(snap.id);
+ }catch(e){setAlert(errorText(e))}finally{setBusy(false)}}
+ async function send(ev:React.FormEvent<HTMLFormElement>){ev.preventDefault();if(!selected||busy||selected.snap.phase!=='open'||pendingRef.current[selected.snap.id])return;const f=ev.currentTarget,input=f.elements.namedItem('serialText') as HTMLTextAreaElement,text=input.value;if(!text)return;
+   const id=selected.snap.id,requestId=crypto.randomUUID(),data=new FormData(f),byteDelayMs=Number(data.get('byteDelayMs')??0),lineDelayMs=Number(data.get('lineDelayMs')??0),deadlineMs=Number(data.get('deadlineMs')??3000);
+   updatePending(id,{requestId,cancelRequested:false});setAlert('');setSessions(old=>old.map(s=>s.snap.id===id?{...s,receipt:undefined}:s));
+   try{const receipt=await invoke<Receipt>('serial_send',{sessionId:id,mode:sendMode,text,requestId,byteDelayMs,lineDelayMs,deadlineMs});setSessions(old=>old.map(s=>s.snap.id===id?{...s,receipt}:s));if(receipt.status==='written'&&input.isConnected&&input.value===text)input.value=''}catch(e){setAlert(errorText(e))}finally{if(pendingRef.current[id]?.requestId===requestId)updatePending(id,null)}}
+ async function cancelSend(){if(!selected)return;const id=selected.snap.id,p=pendingRef.current[id];if(!p||p.cancelRequested)return;
+   try{const accepted=await invoke<boolean>('serial_cancel_send',{sessionId:id,requestId:p.requestId});if(pendingRef.current[id]?.requestId!==p.requestId)return;if(accepted)updatePending(id,{...p,cancelRequested:true});else setAlert('전송이 아직 시작되지 않았거나 이미 완료되었습니다.')}catch(e){setAlert(errorText(e))}}
+
+ async function pins(){if(!selected)return;const id=selected.snap.id;try{const p=await invoke<Pins>('serial_pins',{sessionId:id});setSessions(old=>old.map(s=>s.snap.id===id?{...s,pins:p}:s))}catch(e){setAlert(errorText(e))}}
+ async function disconnect(){if(!selected)return;const id=selected.snap.id;setBusy(true);try{const snap=await invoke<Snap>('serial_disconnect',{sessionId:id});setSessions(old=>old.map(s=>s.snap.id===id?{...s,snap,drained:false}:s))}catch(e){setAlert(errorText(e))}finally{setBusy(false)}}
+ async function forget(){if(!selected||!terminal(selected.snap)||!selected.drained||pendingRef.current[selected.snap.id])return;const id=selected.snap.id;try{await invoke('serial_forget',{sessionId:id});const next=sessions.filter(s=>s.snap.id!==id);setSessions(next);setActive(next.at(-1)?.snap.id||null)}catch(e){setAlert(errorText(e))}}
+ const status=(v:boolean|null)=>v===null?'Unknown':v?'Asserted':'Deasserted';
+ return <div className="serial-view" ref={rootEl} data-poll-count={pollCount.current} data-render-count={renderCount.current} data-live-count={sessions.filter(s=>!terminal(s.snap)||!s.drained).length} style={{display:visible?'flex':'none'}}>
+   <header className="session-head"><b>Serial Console</b><span className="badge serial-mock-label">MOCK · NO HARDWARE</span><span className="grow"/>{sessions.length===0&&<button className="light-btn" onClick={onClose}>탭 닫기</button>}</header>
+   <div className="serial-layout"><aside className="serial-config"><form className="serial-open-form" key={saved?.generation??'ad-hoc'} data-saved-profile-id={saved?.id??''} onSubmit={open}>{saved&&<div className="row"><b>{saved.name}</b><span className="grow"/><button type="button" className="light-btn serial-clear-saved" disabled={busy} onClick={onClearSaved}>직접 설정</button></div>}<h3>테스트 포트</h3><label>포트<select name="fixture" disabled={!!saved} defaultValue={saved?.fixture??'loopback-1'}><option value="loopback-1">Loopback 1 (Mock)</option><option value="loopback-2">Loopback 2 (Mock)</option></select></label><div className="serial-fields"><label>Baud<input type="number" name="baud" list="serial-baud-presets" min={1} max={4294967295} step={1} required readOnly={!!saved} defaultValue={saved?.settings.baud??9600}/><datalist id="serial-baud-presets">{[1200,2400,4800,9600,19200,38400,57600,115200,230400,460800,921600].map(v=><option key={v} value={v}/>)}</datalist></label><label>Data bits<select name="dataBits" disabled={!!saved} defaultValue={saved?.settings.dataBits??8}>{[5,6,7,8].map(v=><option key={v}>{v}</option>)}</select></label><label>Parity<select name="parity" disabled={!!saved} defaultValue={saved?.settings.parity??'none'}><option value="none">None</option><option value="odd">Odd</option><option value="even">Even</option></select></label><label>Stop bits<select name="stopBits" disabled={!!saved} defaultValue={saved?.settings.stopBits??1}><option value="1">1</option><option value="2">2</option></select></label></div><label>Flow control<select name="flow" disabled={!!saved} defaultValue={saved?.settings.flow??'none'}><option value="none">None</option><option value="rtscts">RTS/CTS</option><option value="xonxoff">XON/XOFF</option></select></label><label>Line ending<select name="lineEnding" disabled={!!saved} defaultValue={saved?.settings.lineEnding??'none'}><option value="none">None</option><option value="cr">CR</option><option value="lf">LF</option><option value="crlf">CRLF</option></select></label><label className="check"><input type="checkbox" name="localEcho" disabled={!!saved} defaultChecked={saved?.settings.localEcho??false}/>Local echo</label><p className="muted serial-capability-note">설정값은 합성 시험에만 적용됩니다. Mark/Space·1.5 stop bits·DSR/DTR은 실제 OS/장비 지원 확인 전 사용 불가.</p><button className="primary serial-open" disabled={busy}>테스트 포트 열기</button></form><div className="serial-session-list"><b>열린 테스트 세션</b>{sessions.map(s=><button className={active===s.snap.id?'selected':''} key={s.snap.id} data-fixture={s.snap.fixture} data-session-id={s.snap.id} data-phase={s.snap.phase} onClick={()=>{setActive(s.snap.id);setAlert('')}}><i className={'dot '+(s.snap.phase==='open'?'active':s.snap.phase)}/><span>{s.snap.fixture}</span><span className="muted">{s.snap.phase}</span></button>)}</div></aside>
+     <section className="serial-terminal"><header className="session-head"><i className={'dot '+(selected?.snap.phase==='open'?'active':selected?.snap.phase||'')}/><b>{selected?.snap.fixture||'테스트 세션 선택'}</b><span className="muted">{selected?.snap.detail}</span><span className="grow"/><button className={'light-btn '+(displayMode==='ascii'?'selected':'')} data-display="ascii" onClick={()=>setDisplayMode('ascii')}>ASCII</button><button className={'light-btn '+(displayMode==='hex'?'selected':'')} data-display="hex" onClick={()=>setDisplayMode('hex')}>HEX</button><button className="light-btn serial-pins" disabled={selected?.snap.phase!=='open'} onClick={()=>void pins()}>라인 상태</button>{selected&&(terminal(selected.snap)?<button className="light-btn" disabled={!selected.drained||Boolean(selectedPending)} onClick={()=>void forget()}>닫기</button>:<button className="light-btn serial-disconnect" disabled={busy} onClick={()=>void disconnect()}>연결 종료</button>)}</header>
+       {selected?<><div className="serial-config-summary" data-baud={selected.snap.settings.baud} data-data-bits={selected.snap.settings.dataBits} data-parity={selected.snap.settings.parity} data-stop-bits={selected.snap.settings.stopBits} data-flow={selected.snap.settings.flow} data-line-ending={selected.snap.settings.lineEnding} data-echo={selected.snap.settings.localEcho?'on':'off'} title="합성 설정값 · 물리 검증 아님">{settingsText(selected.snap.settings)}</div><div className="serial-buffer" data-rx-hex={tailHex(selected.chunks,'received')} data-echo-hex={tailHex(selected.chunks,'echo')} data-phase={selected.snap.phase} data-session-id={selected.snap.id}>{selected.dropped>0&&<p className="muted">표시 버퍼 한도: 이전 {selected.dropped}바이트 제외</p>}{selected.chunks.length>128&&<p className="muted">최근 128청크 표시 ({selected.chunks.length-128}청크 이전 기록은 표시 생략)</p>}{(selected.snap.undeliveredRx>0||selected.snap.undeliveredEcho>0)&&<p role="status" className="serial-gap">미전달 바이트 RX {selected.snap.undeliveredRx} · ECHO {selected.snap.undeliveredEcho} (완전한 기록 아님)</p>}{selected.chunks.slice(-128).map((c,i)=><pre key={c.stream+'-'+c.offset+'-'+i}><span>{c.stream==='received'?'RX':'ECHO'} {c.offset.toString(16).padStart(6,'0')}</span> <time dateTime={stamp(c.unixMillis)}>{stamp(c.unixMillis).slice(11,23)}Z</time> {displayMode==='hex'?hex(c.bytes):safeAscii(c.bytes)}</pre>)}</div><form className="serial-send-form" key={selected.snap.id} onSubmit={send}><div className="row"><button type="button" className={'light-btn '+(sendMode==='ascii'?'selected':'')} data-send-mode="ascii" onClick={()=>setSendMode('ascii')}>ASCII</button><button type="button" className={'light-btn '+(sendMode==='hex'?'selected':'')} data-send-mode="hex" onClick={()=>setSendMode('hex')}>HEX</button><span className="grow"/><span className="muted">TX {selected.snap.txBytes} · RX {selected.snap.rxBytes} · ECHO {selected.snap.echoBytes}</span></div><details className="serial-pacing"><summary>전송 지연 · 제한시간</summary><p className="muted serial-capability-note">줄 지연: 입력 CR/LF/CRLF 뒤에 적용하며 원시 바이트는 변경하지 않습니다.</p><div className="serial-pacing-fields"><label>문자/바이트 지연 (ms)<input type="number" name="byteDelayMs" min={0} max={1000} step={1} required defaultValue="0"/></label><label>줄 지연 (ms)<input type="number" name="lineDelayMs" min={0} max={5000} step={1} required defaultValue="0" disabled={sendMode==='hex'||selected.snap.settings.lineEnding==='none'}/></label><label>제한시간 (ms)<input type="number" name="deadlineMs" min={50} max={120000} step={1} required defaultValue="3000"/></label></div></details><div className="row"><textarea name="serialText" rows={2} maxLength={65536} placeholder={sendMode==='hex'?'00 FF 0D 0A':'ASCII 입력'}/><button className="primary serial-send" disabled={busy||Boolean(selectedPending)||selected.snap.phase!=='open'}>전송</button>{selectedPending&&<button type="button" className="light-btn serial-cancel-send" disabled={selectedPending.cancelRequested} onClick={()=>void cancelSend()}>{selectedPending.cancelRequested?'취소 요청됨':'전송 취소'}</button>}</div>{selected.receipt&&<div className="serial-receipt" data-status={selected.receipt.status} data-written={selected.receipt.bytesWritten}>{selected.receipt.detail} · {selected.receipt.bytesWritten}/{selected.receipt.totalBytes}</div>}{selected.pins&&<div className="serial-pin-status">CTS {status(selected.pins.cts)} · DSR {status(selected.pins.dsr)} · RI {status(selected.pins.ri)} · CD {status(selected.pins.cd)}</div>}</form></>:<div className="serial-empty muted">테스트 포트를 선택하고 명시적으로 열어 주세요.</div>}
+     </section>
+   </div>{alert&&<div className="toast"><span>{alert}</span><button className="icon" onClick={()=>setAlert('')}>×</button></div>}
+ </div>
+}

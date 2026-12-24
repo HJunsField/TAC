@@ -1,0 +1,80 @@
+/* Home-only: existing shell/rails/tabs, actual native source and theme tokens. */
+.home-quick-area{max-width:760px;margin:clamp(12px,4vh,38px) auto 24px;display:grid;gap:15px}
+.home-welcome{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 12px 10px;background:radial-gradient(ellipse 45% 90% at 50% 35%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 75%)}
+.home-welcome .big-mark,.home-welcome .big-mark .brand-orbital{width:84px;height:84px;background:transparent;border-radius:0}
+.home-welcome h2{font-size:23px;font-weight:700;margin:0;line-height:1.3}
+.home-welcome .home-quick-connect{padding:9px 19px;min-height:35px}
+.home-connection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.home-connection-card{min-width:0;min-height:80px;padding:13px 15px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:9px;position:relative;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+.home-connection-card svg{width:25px;height:25px;color:var(--accent);flex:none}
+.home-connection-card strong{font-size:14px;white-space:nowrap}
+.home-connection-card:hover:not(:disabled),.home-shortcut-item:hover{background:var(--select)}
+.home-connection-card:disabled{cursor:not-allowed;opacity:.7}
+.home-connection-card>.badge{position:absolute;right:8px;top:9px}
+.home-shortcut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.home-shortcut-panel,.home-sftp-chooser{min-width:0;min-height:100px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.home-shortcut-panel h3,.home-sftp-chooser h3{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;margin:0 0 10px}
+.home-shortcut-panel h3 svg{width:17px;height:17px;color:var(--accent)}
+.home-shortcut-empty{margin:0;padding:8px 0;color:var(--muted);font-size:12px}
+.home-shortcut-list{display:grid;gap:3px}
+.home-shortcut-item{display:flex;align-items:center;text-align:left;min-width:0;gap:7px;padding:6px 5px;border-radius:5px;color:var(--text)}
+.home-shortcut-name,.home-shortcut-host{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-shortcut-name{min-width:0;flex:1;font-size:12px;font-weight:650}
+.home-shortcut-host{color:var(--muted);font-size:11px;max-width:42%}
+.home-shortcut-item>.badge{flex:none}
+.home-chooser-head{display:flex;align-items:center;justify-content:space-between}
+.home-sftp-chooser p{margin:0 0 12px}
+.home-sftp-chooser .light-btn{margin-top:8px}
+.home .home-saved-section{max-width:980px;margin:0 auto;padding-top:20px;border-top:1px solid var(--line)}
+.home .home-saved-section .home-header{justify-content:flex-start}
+@media(max-width:900px){.home-connection-card{padding:10px;min-height:76px}.home-connection-card>.badge{top:7px;right:5px}.home-connection-card strong{font-size:12px}.home-shortcut-host{display:none}.home-quick-area{margin-top:12px}}
+@media(max-width:540px){.home-connection-grid{grid-template-columns:1fr}.home-connection-card{flex-direction:row;align-items:center;justify-content:flex-start;min-height:44px}.home-connection-card>.badge{position:static;margin-left:auto}.home-shortcut-grid{grid-template-columns:1fr}}/* Static home-only reference effect. Original orbital asset and card geometry unchanged. */
+.home{position:relative;isolation:isolate}
+.home::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 0 auto;height:min(380px,60%);opacity:.14;background-image:linear-gradient(to right,var(--muted) 1px,transparent 1px),linear-gradient(to bottom,var(--muted) 1px,transparent 1px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cg fill='none' stroke='%238e9dab' stroke-width='.9'%3E%3Cpath d='M0 245L114 140 209 224 334 61 445 143 570 25 677 121 780 41 900 205M0 95L114 140 202 52 334 61 395 261 445 143 560 240 677 121 761 269 900 205M114 140L395 261M570 25L761 269M780 41L900 95'/%3E%3C/g%3E%3Cg fill='%238e9dab'%3E%3Ccircle cx='114' cy='140' r='3'/%3E%3Ccircle cx='334' cy='61' r='3'/%3E%3Ccircle cx='445' cy='143' r='3'/%3E%3Ccircle cx='677' cy='121' r='3'/%3E%3Ccircle cx='761' cy='269' r='3'/%3E%3C/g%3E%3C/svg%3E");background-size:40px 40px,40px 40px,100% auto;mask-image:linear-gradient(#000 0%,#000 45%,transparent 100%)}
+.home-welcome .big-mark{position:relative;isolation:isolate}
+.home-welcome .big-mark::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-14px;border-radius:50%;background:radial-gradient(ellipse at 22% 35%,#3bcce755 0%,transparent 57%),radial-gradient(ellipse at 76% 68%,#d35ed850 0%,transparent 60%);filter:blur(9px)}
+.home-welcome .brand-orbital{filter:drop-shadow(-3px -2px 5px #43d9f470) drop-shadow(3px 3px 7px #ed65d55c)}
+/* Reference #3: static wire-map and sparse composited moving glints, Home only. */
+.home::before{height:min(430px,72%);opacity:.13;background-size:40px 40px,40px 40px,100% auto;mask-image:linear-gradient(#000 0%,#000 58%,transparent 100%)}
+.app.light .home::before{opacity:.22;background-image:linear-gradient(to right,color-mix(in srgb,var(--muted) 46%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--muted) 46%,transparent) 1px,transparent 1px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 320'%3E%3Cg fill='none' stroke='%23687d8b' stroke-width='1.15'%3E%3Cpath d='M0 245L114 140 209 224 334 61 445 143 570 25 677 121 780 41 900 205M0 95L114 140 202 52 334 61 395 261 445 143 560 240 677 121 761 269 900 205M114 140L395 261M570 25L761 269M780 41L900 95'/%3E%3C/g%3E%3Cg fill='%23687d8b'%3E%3Ccircle cx='114' cy='140' r='3'/%3E%3Ccircle cx='334' cy='61' r='3'/%3E%3Ccircle cx='445' cy='143' r='3'/%3E%3Ccircle cx='677' cy='121' r='3'/%3E%3Ccircle cx='761' cy='269' r='3'/%3E%3C/g%3E%3C/svg%3E")}
+.home::after{content:"";position:absolute;pointer-events:none;z-index:-1;inset:0 0 auto;height:min(420px,70%);background:radial-gradient(circle at 11% 37%,#6bcfe978 0 2px,transparent 3px),radial-gradient(circle at 46% 21%,#8ac7f580 0 1.5px,transparent 3px),radial-gradient(circle at 74% 38%,#967bdf7a 0 2px,transparent 3px),radial-gradient(ellipse 44px 2px at 19% 49%,#42c9e944,transparent),radial-gradient(ellipse 35px 2px at 84% 20%,#b38efc49,transparent);opacity:.4;transform:none;mask-image:linear-gradient(#000 20%,#000 68%,transparent 100%)}
+.home-welcome{background:radial-gradient(ellipse 48% 95% at 50% 35%,#77c6e009,transparent 75%)}
+.home-welcome .big-mark::before{inset:-20px;background:radial-gradient(ellipse at 22% 35%,#2cccec68 0%,transparent 60%),radial-gradient(ellipse at 76% 68%,#d35ed85c 0%,transparent 62%);filter:blur(10px)}
+.home-welcome .big-mark::after{content:"";position:absolute;z-index:1;pointer-events:none;inset:-4px;border-radius:50%;background:conic-gradient(from -45deg,#6ae7ffb0,#7cb5f58a,#d15beeb8,#a06bf27d,#6ae7ffb0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));filter:drop-shadow(0 0 5px #8adefb76)}
+.home-welcome .brand-orbital{filter:drop-shadow(-3px -2px 6px #43d9f480) drop-shadow(3px 3px 8px #ed65d573)}
+/* Home subtree is removed by active SSH; SFTP/Serial content uses display:none. */
+
+/* v0.66: keep grid below content without negative stacking/compositor dependence. */
+.home::before,.home::after{z-index:0}
+.home-quick-area{position:relative;z-index:1}
+.home::before{opacity:.085;-webkit-mask-image:linear-gradient(#000 0%,#000 58%,transparent 100%);mask-image:linear-gradient(#000 0%,#000 58%,transparent 100%)}
+.app.light .home::before{opacity:.22}
+.home::after{-webkit-mask-image:linear-gradient(#000 20%,#000 68%,transparent 100%);mask-image:linear-gradient(#000 20%,#000 68%,transparent 100%)}
+.home-welcome .big-mark::after{-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px))}
+@supports not ((mask-image:linear-gradient(#000,transparent)) or (-webkit-mask-image:linear-gradient(#000,transparent))){.home::before{opacity:.045}.app.light .home::before{opacity:.11}.home::after{opacity:.18}.home-welcome .big-mark::after{background:none;border:1px solid #8adefb76}}
+.home-connection-card svg{display:block;width:25px;height:25px;min-width:25px;min-height:25px;flex:0 0 25px;color:var(--accent)}
+.home-connection-card svg path,.home-shortcut-panel h3 svg path{fill:none;stroke:currentColor}
+
+
+/* v0.67 software-renderer compatibility: main window only, native process hint. */
+html:is([data-tac-ui-compat=software],[data-tac-ui-compat=pending]) .home::before{
+ -webkit-mask-image:none;mask-image:none;opacity:.075;height:min(380px,60%);
+}
+html:is([data-tac-ui-compat=software],[data-tac-ui-compat=pending]) .app.light .home::before{opacity:.15}
+html:is([data-tac-ui-compat=software],[data-tac-ui-compat=pending]) .home::after{
+ display:none;animation:none;transform:none;-webkit-mask-image:none;mask-image:none;
+}
+html:is([data-tac-ui-compat=software],[data-tac-ui-compat=pending]) .home-welcome{background:none}
+html:is([data-tac-ui-compat=software],[data-tac-ui-compat=pending]) .home-welcome .big-mark::before{
+ inset:-6px;background:none;border:1px solid #79c7d755;filter:none;
+}
+html:is([data-tac-ui-compat=software],[data-tac-ui-compat=pending]) .home-welcome .big-mark::after{
+ inset:-3px;background:none;border:1px solid #b18fdf8c;-webkit-mask:none;mask:none;filter:none;
+}
+html:is([data-tac-ui-compat=software],[data-tac-ui-compat=pending]) .home-welcome .brand-orbital{filter:none}
+/* Borders, focus, selected/active cues and pointer roles remain unchanged. */
+html[data-tac-ui-compat=software] .app :is(.connect,.trust-dialog,.appearance-panel,.known-hosts-panel,.session-log-panel,.paste-review-panel,.tree-context-menu,.diagnostics-panel,.work-tools-dock,.sftp-location-panel){box-shadow:none}
+
+/* v75: slightly stronger dark-only static network lines. */
+.app:not(.light) .home::before{opacity:.14}
+html:is([data-tac-ui-compat=software],[data-tac-ui-compat=pending]) .app:not(.light) .home::before{opacity:.12}

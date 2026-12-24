@@ -1,0 +1,47 @@
+[package]
+name = "tac-workbench"
+version = "0.63.0"
+edition = "2021"
+license = "UNLICENSED"
+
+[features]
+default=["secure-log-native"]
+secure-log-native=["dep:tac-native-handle-fixture","tac-native-handle-fixture/private-log-probe"]
+fixture-test=[]
+ordinary-probe=[]
+descriptor-probe=["ordinary-probe","dep:tac-native-handle-fixture","tac-sftp-core/descriptor-probe"]
+picker-confirm-probe=["descriptor-probe"]
+selected-download-probe=["descriptor-probe"]
+held-app-probe=["descriptor-probe","tac-native-handle-fixture/held-folder-probe","tac-sftp-core/held-transfer-probe"]
+private-log-ordinary-probe=["ordinary-probe","dep:tac-native-handle-fixture","tac-native-handle-fixture/private-log-probe"]
+
+[build-dependencies]
+tauri-build = { version = "2" }
+
+[dependencies]
+tauri = { version = "2" }
+tac-ssh-core = { path = "../core" }
+tac-sftp-core = { path = "../sftp-core", default-features = false }
+tac-serial-core = { path = "../serial-core", default-features = false, features = ["mock-ui"] }
+tokio-util = { version = "=0.7.20", features = ["rt"] }
+tokio = { version = "=1.55.0", features=["rt-multi-thread","macros","sync","time"] }
+serde = { version = "1", features=["derive"] }
+serde_json = "=1.0.157"
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+zeroize = "=1.9.0"
+uuid = { version = "=1.29.3", features=["v4"] }
+russh = "=0.66.2"
+rand = "=0.10.5"
+anyhow = "1"
+
+[[bin]]
+name = "tac-workbench"
+path = "src/main.rs"
+
+[[bin]]
+name = "g03-fixture"
+path = "src/bin/g03_fixture.rs"
+
+[target.'cfg(windows)'.dependencies]
+tac-native-window-lock = {path="../native-window-lock"}
+tac-native-handle-fixture = {path="../native-handle",optional=true,features=["picker-prototype"]}

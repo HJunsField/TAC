@@ -1,0 +1,36 @@
+/* Shared initial dimensions across in-app task dialogs; frame stays within viewport. */
+.app :is(.connect,.appearance-panel,.known-hosts-panel,.session-log-panel,.paste-review-panel,.trust-dialog,.diagnostics-panel){width:min(500px,calc(100vw - 16px));height:min(280px,calc(100vh - 16px));min-width:0;min-height:0;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);resize:none;overflow:auto;overscroll-behavior:contain}
+.app .appearance-panel,.app .known-hosts-panel{overflow:auto}
+.app .appearance-layout{min-height:200px;grid-template-columns:112px minmax(0,1fr)}
+.app .appearance-content{overflow:visible}
+.app .session-log-lines{flex:1 0 90px;min-height:90px;max-height:none}
+.app :is(.connect,.profile-editor,.tree-dialog-panel,.scope-settings-form)>details+details{margin-top:12px}
+.app .profile-editor>.ssh-settings+.profile-inline-sftp,.app .profile-editor>.profile-inline-sftp+.profile-terminal-settings,.app .profile-editor>.profile-inline-sftp+.profile-credential-section{margin-top:12px}
+.profile-inline-sftp{border:1px solid var(--line);border-radius:6px;margin:0 0 12px}
+.profile-inline-sftp summary{padding:9px 11px;font-weight:650;cursor:pointer}
+.inline-sftp-body{padding:9px 11px;display:grid;gap:9px}
+.profile-name-tags{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start}
+.inline-tags{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:end}
+.inline-tags .row{gap:3px;align-self:end}
+.inline-tags input{width:100%;min-width:0}
+.inline-tags .manager-error{grid-column:1/-1}
+.app .tree-toolbar-actions .serial-profile-direct{margin:0;padding:0;border:0;border-radius:5px}
+.work-tools-dock{position:absolute;top:0;right:0;bottom:0;z-index:9;width:min(264px,85vw);overflow:auto;display:flex;flex-direction:column;gap:7px;background:var(--panel);border-left:1px solid var(--line);box-shadow:-6px 0 18px #0002;padding:12px}
+.work-tools-dock h4{margin:9px 0 1px;color:var(--muted);font-size:11px}
+.work-tools-dock dl{display:grid;grid-template-columns:65px 1fr;gap:4px 8px;margin:0;font-size:12px}
+.work-tools-dock dt{color:var(--muted)}.work-tools-dock dd{margin:0;overflow-wrap:anywhere}
+.work-tools-dock>.light-btn{text-align:left}
+.app .work-tools-dock .modal-head{margin:0}
+[data-tac-float-edge=n], [data-tac-float-edge=n] *,[data-tac-float-edge=s], [data-tac-float-edge=s] *,html[data-tac-float-cursor=n] *,html[data-tac-float-cursor=s] *{cursor:var(--tac-cursor-row-resize,ns-resize)!important}
+[data-tac-float-edge=e], [data-tac-float-edge=e] *,[data-tac-float-edge=w], [data-tac-float-edge=w] *,html[data-tac-float-cursor=e] *,html[data-tac-float-cursor=w] *{cursor:var(--tac-cursor-col-resize,ew-resize)!important}
+[data-tac-float-edge=nw], [data-tac-float-edge=nw] *,[data-tac-float-edge=se], [data-tac-float-edge=se] *,html[data-tac-float-cursor=nw] *,html[data-tac-float-cursor=se] *{cursor:var(--tac-cursor-nwse-resize,nwse-resize)!important}
+[data-tac-float-edge=ne], [data-tac-float-edge=ne] *,[data-tac-float-edge=sw], [data-tac-float-edge=sw] *,html[data-tac-float-cursor=ne] *,html[data-tac-float-cursor=sw] *{cursor:var(--tac-cursor-nesw-resize,nesw-resize)!important}
+html[data-tac-float-cursor] *{user-select:none!important}
+@media(max-width:420px){.profile-name-tags{grid-template-columns:1fr!important}.app .appearance-layout{grid-template-columns:90px minmax(0,1fr)}}
+
+/* v0.66: 500x280 common frame; settings body scrolls, header/footer do not overlap. */
+.app .appearance-panel{overflow:hidden;display:flex;flex-direction:column}
+.app .appearance-panel>header,.app .appearance-panel>footer{flex:0 0 auto;position:relative;z-index:1;min-height:0}
+.app .appearance-panel>footer{min-height:46px}
+.app .appearance-layout{flex:1 1 0;min-height:0;min-width:0;grid-template-rows:minmax(0,1fr);overflow:hidden}
+.app .appearance-layout>nav,.app .appearance-content{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}

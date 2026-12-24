@@ -1,0 +1,36 @@
+/* Stable terminal instances remain sibling panels; tree geometry only places them. */
+.content .terminal-session[data-split-pane=yes]{min-width:0;min-height:0;overflow:hidden}
+.content .terminal-session[data-split-pane=yes] .pane-head>span:not(.grow){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.content .terminal-session[data-split-pane=yes] .terminal-host{min-width:0;overflow:hidden}
+.split-drop-preview{position:absolute;pointer-events:none;z-index:6;background:var(--select);border:2px dashed var(--accent);opacity:.72;display:grid;place-items:center;color:var(--text);text-align:center;font-size:12px;font-weight:650;overflow:hidden}
+.split-drop-preview[data-invalid=yes]{border-color:var(--muted);background:var(--panel)}
+.split-menu .split-help{margin:0;max-width:220px;white-space:normal;font-size:11px;color:var(--muted)}
+.split-menu .split-choice{min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.split-menu{max-height:calc(100% - 12px);overflow:auto}
+
+/* Visible only during a real tab drag, not a permanent extra control. */
+.tearoff-drop-target{position:fixed;pointer-events:none;z-index:35;display:grid;place-items:center;border:1px dashed var(--muted);border-radius:6px;background:var(--panel);color:var(--text);font-size:12px;font-weight:650;box-shadow:0 2px 10px #0003;box-sizing:border-box}
+.tearoff-drop-target[data-hover=yes]{border:2px solid var(--accent);background:var(--select)}
+
+/* SFTP actor/view is a stable sibling of SSH panes, not remounted during layout. */
+.sftp-pane-view{position:absolute;inset:0;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:var(--bg)}
+.sftp-pane-view.hidden{visibility:hidden;pointer-events:none}.sftp-pane-view.visible{visibility:visible}
+.sftp-pane-view[data-split-pane=yes]{container-type:inline-size;container-name:tac-sftp-split}
+.sftp-pane-view[data-split-pane=yes] .pane-head>span:not(.grow){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@container tac-sftp-split (max-width:600px){.sftp-pane-view .sftp-view{overflow:auto}.sftp-pane-view .sftp-panes{display:flex;flex-direction:column;min-height:380px;flex:none}.sftp-pane-view .sftp-pane{min-height:170px;flex:1}.sftp-pane-view .sftp-pane header,.sftp-pane-view .session-head,.sftp-pane-view .sftp-loaded-tools{height:auto;min-height:28px;flex-wrap:wrap;gap:4px;padding:4px}.sftp-pane-view .sftp-pane footer,.sftp-pane-view .sftp-local-actions{display:flex;flex-wrap:wrap;gap:4px;padding:4px}.sftp-pane-view .sftp-grid{grid-template-columns:minmax(0,1fr) minmax(40px,65px)}.sftp-pane-view .sftp-grid>*{padding:4px}.sftp-pane-view .sftp-path{min-width:0}.sftp-pane-view .sftp-queue{flex:none;min-width:0}.sftp-pane-view .sftp-job-grid{overflow:auto}.sftp-pane-view .sftp-connect-wrap{min-height:220px}.sftp-pane-view .sftp-connect{box-sizing:border-box;padding:8px}}
+
+.sftp-child-content{display:flex;flex-direction:column;min-height:0;min-width:0;padding:0!important}.sftp-child-content .sftp-view{flex:1}.sftp-pane-view .detached-overlay .light-btn{margin-left:12px}
+
+/* The session title area shares the existing exact actor drag gesture; toolbar controls stay interactive. */
+[data-pane-drag],.open-list [data-open-key^="ssh:"],.open-list [data-open-key^="sftp:"]{cursor:grab;touch-action:none;user-select:none}
+[data-pane-drag] button,[data-pane-drag] input,[data-pane-drag] a{cursor:pointer;touch-action:auto}
+
+/* Pane-header reposition is a distinct visual intent, never the clone/split overlay. */
+.pane-move-preview{position:absolute;pointer-events:none;z-index:12;border:2px dashed var(--accent);border-radius:5px;background:transparent;box-sizing:border-box;display:grid;place-items:center;color:var(--text);font-size:12px;font-weight:650;text-shadow:0 1px 2px var(--bg)}
+.pane-move-preview[data-invalid=yes]{border-color:var(--danger,#b54b49);color:var(--danger,#b54b49)}
+
+/* One explicit clone affordance per visible eligible pane. */
+.pane-head .pane-clone,.session-head .pane-clone{flex:none}
+.pane-clone:disabled{opacity:.45;cursor:not-allowed}
+
+.split-grid-blank{position:absolute;pointer-events:none;background:var(--bg);box-sizing:border-box;z-index:0}

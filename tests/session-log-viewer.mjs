@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {validSnapshot,labelState,MAX_VIEW_LINES,MAX_VIEW_TEXT_BYTES} from '../src/sessionLogTypes.ts';
+// The actual app uses its existing terminalSearch.worker.ts; same pure matcher.
+import {searchLines} from '../src/terminalSearchEngine.ts';
+const base={sessionId:'a',lines:['before','[REDACTED]','after'],totalBytes:25,truncated:false,recording:false,state:'active'};
+assert.equal(validSnapshot(base,'a'),true);assert.equal(validSnapshot(base,'b'),false);
+assert.equal(validSnapshot({...base,lines:Array(MAX_VIEW_LINES+1).fill('x')},'a'),false);
+assert.equal(validSnapshot({...base,lines:['x'.repeat(1027)]},'a'),false);
+assert.equal(validSnapshot({...base,lines:Array(100).fill('x'.repeat(800))},'a'),false);
+assert.equal(validSnapshot({...base,lines:[3]},'a'),false);
+assert.equal(validSnapshot({...base,totalBytes:-1},'a'),false);
+assert.equal(validSnapshot({...base,totalBytes:Infinity},'a'),false);
+assert.equal(MAX_VIEW_TEXT_BYTES,65536);
+assert.equal(labelState('active',false),'연결됨 · PAUSED');
+assert.equal(labelState('closed',true),'연결 종료');
+assert.equal(labelState('failed',false),'연결 실패');
+const opts={query:'REDACTED',regex:false,matchCase:false,direction:'next',anchor:{group:0,offset:0},strict:false};
+assert.equal(searchLines(base.lines,opts).hit.group,1);
+assert.equal(searchLines(base.lines,{...opts,regex:true,query:'before|after'}).total,2);
+assert.ok(searchLines(base.lines,{...opts,regex:true,query:'['}).error);
+console.log('PASS 15 source-only snapshot bounds, wrong-session rejection, state labels and search assertions. Native recorder/owner/React/WebView NOT tested.');

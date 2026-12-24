@@ -1,0 +1,13 @@
+[package]
+name = "tac-serial-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serialport = { version = "=4.10.1", default-features = false }
+
+[features]
+default = []
+linux-udev = ["serialport/libudev"]
+mock-ui = []

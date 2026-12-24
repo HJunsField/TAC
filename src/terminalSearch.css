@@ -1,0 +1,22 @@
+/* Workbench compact search: theme tokens, no separate label or remote controls. */
+.terminal-search-dock{flex:none;min-width:0;max-width:100%;box-sizing:border-box;padding:4px 6px;background:var(--bar);border-bottom:1px solid var(--line);color:var(--text);font-size:12px;container-type:inline-size;container-name:tac-terminal-search}
+.terminal-search-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+.terminal-search-field{position:relative;flex:1 1 130px;min-width:60px;max-width:230px;box-sizing:border-box}
+.terminal-search-dock input{display:block;box-sizing:border-box;padding:4px 26px 4px 7px;width:100%;min-width:0;height:28px;border-radius:4px;color:var(--text);background:var(--field)}
+.terminal-search-controls{display:flex;align-items:center;gap:3px;flex:none;min-width:0}
+.terminal-search-dock button{display:grid;place-items:center;box-sizing:border-box;flex:0 0 28px;border:1px solid var(--line);border-radius:4px;width:28px;min-width:0;height:28px;padding:0;color:var(--text)}
+.terminal-search-dock .terminal-search-clear{position:absolute;right:3px;top:3px;height:22px;width:22px;border:0;background:transparent;font-size:14px}
+.terminal-search-dock button[aria-pressed="true"]{background:var(--select);border-color:var(--accent);color:var(--accent)}
+.terminal-search-dock button:hover:not(:disabled){background:var(--hover)}
+.terminal-search-dock input:focus-visible,.terminal-search-dock button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.terminal-search-status{min-width:0;flex:1 1 56px;white-space:normal;color:var(--text);overflow-wrap:anywhere;font-size:11px}
+.terminal-search-dock .terminal-search-close{margin-left:auto}
+@container tac-terminal-search (max-width:340px){
+ .terminal-search-row{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:3px}
+ .terminal-search-field{min-width:0;max-width:none;grid-column:1;grid-row:1}
+ .terminal-search-dock .terminal-search-close{grid-column:2;grid-row:1;margin:0}
+ .terminal-search-controls{grid-column:1/-1;grid-row:2;max-width:100%;flex-wrap:wrap;gap:2px}
+ .terminal-search-status{grid-column:1/-1;grid-row:3;line-height:1.25}
+ .terminal-search-status:empty{display:none}
+}
+.child-content:has(.terminal-search-dock){flex-direction:column}

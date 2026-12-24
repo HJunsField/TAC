@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const {pendingEofPlan}=await import(pathToFileURL(process.argv[2]).href);
+for(const t of [0,1,2999])assert.deepEqual(pendingEofPlan(t,false),{delay:100,notify:false});
+for(const t of [3000,4500,9999])assert.deepEqual(pendingEofPlan(t,false),{delay:250,notify:false});
+assert.deepEqual(pendingEofPlan(10000,false),{delay:250,notify:true});
+assert.deepEqual(pendingEofPlan(14999,true),{delay:250,notify:false});
+assert.deepEqual(pendingEofPlan(15000,true),{delay:1000,notify:false});
+assert.deepEqual(pendingEofPlan(100000,true),{delay:1000,notify:false});
+assert.deepEqual(pendingEofPlan(NaN,false),{delay:100,notify:false});
+console.log('Bounded pending native EOF polling ELEVEN cases PASS; no invented terminal state');

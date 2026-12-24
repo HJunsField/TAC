@@ -1,0 +1,10 @@
+.serial-open-form input[type=number],.serial-pacing input{font:inherit;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:6px;min-width:0;width:100%;box-sizing:border-box}
+.serial-capability-note{font-size:11px;margin:0;line-height:1.4}
+.serial-config-summary{font-size:12px;padding:5px 10px;background:var(--panel);color:var(--muted);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.serial-buffer time{font-size:11px;color:var(--termDim)}
+.serial-gap{color:var(--termtext);border-left:3px solid var(--accent);padding-left:8px}
+.serial-pacing{font-size:12px;color:var(--muted)}
+.serial-pacing-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:7px 0}
+.serial-pacing-fields label{display:grid;gap:4px;min-width:0}
+.serial-pacing input:disabled{opacity:.55}
+@media(max-width:760px){.serial-pacing-fields{grid-template-columns:1fr}}

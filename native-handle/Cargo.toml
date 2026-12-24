@@ -1,0 +1,19 @@
+[package]
+name = "tac-native-handle-fixture"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+windows-sys = {version = "=0.61.2",features=["Win32_Foundation","Win32_Storage_FileSystem","Win32_System_IO","Win32_Security","Wdk_Foundation","Wdk_Storage_FileSystem"]}
+uuid = {version = "=1.29.3",features=["v4"]}
+sha2 = "0.11"
+windows = {version="=0.62.2",optional=true,features=["Win32_Foundation","Win32_System_Com","Win32_UI_Shell","Win32_UI_WindowsAndMessaging"]}
+
+[features]
+default=[]
+nt-rename-probe=[]
+nt-same-dir-probe=[]
+picker-prototype=["dep:windows","nt-same-dir-probe"]
+held-folder-probe=["picker-prototype"]
+
+private-log-probe=["picker-prototype","windows-sys/Win32_Security_Authorization","windows-sys/Win32_System_Threading"]

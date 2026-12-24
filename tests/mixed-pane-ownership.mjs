@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {paneEligible,paneTabKey,sftpPane} from '../src/paneOwnership.ts';
+const ssh={key:'ssh:id',kind:'ssh',id:'id',instance:'lease',identity:JSON.stringify({id:'id',leaseEpoch:'lease',owned:true,kind:'active',closing:false,approvalId:null}),title:'fixture',state:'live',liveCount:1,retainedCount:0,blocked:null};
+const sftp={key:'sftp:id',kind:'sftp',id:'id',instance:'view',identity:JSON.stringify(['actor',true,null,false,'epoch',null]),title:'fixture',state:'live',liveCount:1,retainedCount:0,blocked:null};
+const proof=[{sessionId:'actor',status:'active',leaseEpoch:'11111111-1111-4111-8111-111111111111'}],rows=[ssh,sftp];
+assert.equal(paneTabKey('id'),'ssh:id');assert.equal(sftpPane('id'),'sftp:id');
+assert.equal(paneEligible('id',rows,proof),true);assert.equal(paneEligible('sftp:id',rows,proof),true);
+assert.equal(paneEligible('sftp:id',rows,[{sessionId:'actor',status:'active'}]),false);assert.equal(paneEligible('sftp:id',[ssh,{...sftp,identity:JSON.stringify(['actor',true,null,false,'epoch','22222222-2222-4222-8222-222222222222'])}],proof),false);assert.equal(paneEligible('sftp:id',[ssh,{...sftp,identity:JSON.stringify(['actor',true,null,false,'epoch','11111111-1111-4111-8111-111111111111'])}],proof),true);assert.equal(paneEligible('sftp:id',rows,[]),false);assert.equal(paneEligible('sftp:id',rows,[{sessionId:'actor',status:'closing'}]),false);
+assert.equal(paneEligible('sftp:id',rows,[...proof,...proof]),false);
+assert.equal(paneEligible('sftp:id',[ssh,{...sftp,blocked:'연결 작업 중'}],proof),false);
+assert.equal(paneEligible('sftp:id',[ssh,{...sftp,blocked:'전송 진행 중'}],proof),true);
+assert.equal(paneEligible('sftp:id',[ssh,{...sftp,identity:JSON.stringify(['actor',true,null,false,null])}],proof),false);
+assert.equal(paneEligible('sftp:id',[ssh,sftp,sftp],proof),false);
+assert.equal(paneEligible('id',[{...ssh,instance:'stale'},sftp],proof),false);
+console.log('PASS distinct protocol key, exact active owner ID/epoch, pending/stale/foreign/duplicate rejection, transfer layout-only permitted');

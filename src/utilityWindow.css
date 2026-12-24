@@ -1,0 +1,185 @@
+/* Utility frames only. Trust/auth/confirmation dialogs keep their existing behavior. */
+.utility-window-controls{display:inline-flex;gap:2px;align-items:center;flex:none;margin-left:auto}
+.utility-window-controls>.icon{width:28px;height:28px;padding:0;flex:none;display:grid;place-items:center}
+.utility-window-controls svg{width:17px;height:17px;min-width:17px;stroke:currentColor}
+[data-tac-task-window=normal]>[data-tac-task-title]{cursor:var(--tac-cursor-move,move);user-select:none;touch-action:none;flex:none}
+[data-tac-task-title] button{cursor:var(--tac-cursor-pointer,pointer)}
+html[data-tac-float-cursor=move] *{cursor:var(--tac-cursor-move,move)!important;user-select:none!important}
+.utility-window-overlay[data-utility-mode=minimized]{background:transparent!important;pointer-events:none;z-index:6!important}
+.app .utility-window-overlay[data-utility-mode=minimized] [data-tac-task-window=minimized]{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:12px!important;width:min(255px,calc(100vw - 24px))!important;height:42px!important;min-height:0!important;max-height:42px!important;min-width:0!important;max-width:calc(100vw - 24px)!important;padding:4px 8px!important;margin:0!important;overflow:hidden!important;pointer-events:auto;box-shadow:none;display:flex;flex-direction:column;gap:0}
+.app .utility-window-overlay[data-utility-kind=appearance][data-utility-mode=minimized] [data-tac-task-window=minimized]{bottom:60px!important}
+[data-tac-task-window=minimized]>*:not([data-tac-task-title]){display:none!important}
+.app [data-tac-task-window=minimized]>[data-tac-task-title]{height:32px;min-height:0;padding:0;gap:5px;display:flex;align-items:center;justify-content:flex-start;border:0;background:none}
+[data-tac-task-window=minimized] [data-tac-task-title] small{display:none}
+[data-tac-task-window=minimized] [data-tac-task-title] h2{font-size:14px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-tac-task-window=maximized]{border-radius:6px}
+html[data-tac-ui-compat=software] .utility-window-overlay{background:#0003;animation:none;transition:none}
+html[data-tac-ui-compat=software] [data-tac-task-window]{box-shadow:none;animation:none;transition:none}
+/* Equal collapsed property/connection accordion boxes; expanded layout remains natural. */
+.app :is(.profile-editor,.connect,.scope-settings-form)>:is(details.ssh-settings,details.profile-inline-sftp,details.profile-terminal-settings,details.profile-credential-section){box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;margin:10px 0 0}
+.app :is(.profile-editor,.connect,.scope-settings-form)>:is(details.ssh-settings,details.profile-inline-sftp,details.profile-terminal-settings,details.profile-credential-section):not([open]){padding:0}
+.app :is(.profile-editor,.connect,.scope-settings-form)>:is(details.ssh-settings,details.profile-inline-sftp,details.profile-terminal-settings,details.profile-credential-section):not([open])>summary{box-sizing:border-box;min-height:40px;padding:9px 11px;line-height:1.45;font-size:13px;font-weight:600;color:var(--text);overflow-wrap:anywhere;white-space:normal}
+/* New/edit profile only: compact field rhythm without reducing readability. */
+.app .profile-editor{padding:14px 16px}
+.app .profile-editor>label,.app .profile-editor>.pair>label,.app .profile-editor .profile-name-tags>.inline-tags>label{margin-top:9px;gap:4px;line-height:1.45}
+.app .profile-editor>.pair{gap:10px}
+.app .profile-editor>label>input:not([type=checkbox]):not([type=radio]):not([type=color]),.app .profile-editor>.pair>label>input:not([type=checkbox]):not([type=radio]):not([type=color]),.app .profile-editor .profile-name-tags>.inline-tags input{min-height:40px;padding:7px 10px;width:100%;min-width:0}
+.app .profile-editor .profile-inheritance{margin-top:9px;gap:7px}
+.app .profile-editor .profile-settings-source{font-size:13px;line-height:1.5;font-family:system-ui,"Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;color:var(--muted)}
+.app .profile-editor>.profile-actions{margin-top:10px;padding-bottom:2px}
+/* Shared compact form rhythm; trust and destructive confirmations remain blocking. */
+.app :is(.connect,.sftp-connect,.scope-settings-form,.serial-open-form,.appearance-panel) label:not(.check):not(.row):not(:has(>input[type=checkbox])){gap:4px;line-height:1.45;font-size:13px}
+.app :is(.connect,.sftp-connect,.scope-settings-form,.serial-open-form,.appearance-panel) :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select){box-sizing:border-box;min-width:0;max-width:100%;min-height:36px;padding:7px 9px}
+.app :is(.connect,.sftp-connect,.scope-settings-form) label:not(.check):not(.row){margin-top:8px}
+.app :is(.connect,.sftp-connect,.scope-settings-form,.serial-open-form) label:has(>input[type=checkbox]){display:flex;flex-direction:row;align-items:center;gap:7px;margin:10px 0 7px}
+.app :is(.connect,.sftp-connect,.scope-settings-form) :is(.pair,.settings-pair){gap:10px;align-items:start}
+.app .quick-name-tags{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.app :is(.connect,.scope-settings-form)>details{box-sizing:border-box;width:100%;margin:10px 0 0;border:1px solid var(--line);border-radius:6px;padding:0}
+.app :is(.connect,.scope-settings-form)>details>summary{box-sizing:border-box;min-height:40px;padding:9px 11px;font-size:13px;line-height:1.45;font-weight:600;white-space:normal}
+.app :is(.connect,.scope-settings-form)>details[open]>:not(summary){margin-inline:10px}
+.app :is(.connect,.scope-settings-form)>details[open]>:last-child:not(summary){margin-bottom:10px}
+.app .serial-profile-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.app .serial-profile-panel>.row{margin:0 10px 8px}
+.app .serial-profile-panel .serial-profile-draft{padding:0 10px 10px}
+.app .serial-profile-panel summary{margin-bottom:0}
+.app [data-tac-task-window]>[data-tac-task-title]{display:flex;align-items:center;gap:2px;min-height:36px;position:relative;top:auto;background:var(--panel);z-index:auto;flex:none}
+.app [data-tac-task-title]>:first-child{margin-right:auto;min-width:0}
+.app [data-tac-task-title]>button.icon,.app [data-tac-task-title] .utility-window-controls>.icon{width:28px;height:28px;min-width:28px;min-height:28px;flex:none;padding:0;display:grid;place-items:center}
+.app [data-tac-task-title] .utility-window-controls{gap:2px;margin-left:0}
+.app .utility-window-overlay[data-utility-kind=profile][data-utility-mode=minimized] [data-tac-task-window=minimized]{bottom:108px!important}
+.app .utility-window-overlay[data-utility-kind=tree][data-utility-mode=minimized] [data-tac-task-window=minimized]{bottom:156px!important}
+.app .utility-window-overlay[data-utility-kind=workspace][data-utility-mode=minimized] [data-tac-task-window=minimized]{bottom:204px!important}
+.app .utility-window-overlay[data-utility-kind=snippet][data-utility-mode=minimized] [data-tac-task-window=minimized]{bottom:252px!important}/* Keep a real pointer target outside native scrollbars, while drawing only a thin outline. */
+.app [data-tac-task-window]{border:4px solid transparent;border-radius:5px;outline:1px solid var(--line);outline-offset:-1px;background-clip:border-box}
+.app [data-tac-task-window]:has(details.profile-credential-section[open],input.serial-profile-remove:checked,input.sftp-profile-remove:checked) .utility-minimize{display:none!important}
+.app .profile-editor .profile-name-tags{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(76px,.6fr);gap:10px;align-items:start}
+.app .profile-editor .profile-name-tags>label>input,.app .profile-editor .profile-name-tags>label>select{height:40px;min-height:40px;width:100%;padding:7px 9px;box-sizing:border-box}
+.app .profile-memo-panel .profile-memo-note{width:100%;min-height:40px}
+.app .utility-window-overlay[data-utility-kind=memo][data-utility-mode=minimized] [data-tac-task-window=minimized]{bottom:300px!important}
+/* Uniform compact settings fields and explicit inherited choices; no hidden metadata writes. */
+.app .profile-editor .profile-name-tags{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.app .profile-editor .inline-sftp-body{display:grid;gap:6px;padding:0;min-width:0}
+.app .profile-editor .inline-sftp-body label{margin:0!important;gap:4px}
+.app .profile-editor .inline-sftp-body label.check{margin:4px 0 0!important}
+.app .profile-editor .sftp-reset-notice{margin:0;font-size:11px}
+.app .profile-editor .appearance-fields,.app .profile-editor .appearance-toggles{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px;margin-top:7px}
+.app .profile-editor .appearance-fields label{margin:0!important}
+.app .profile-editor .appearance-fields :is(input,select){width:100%;height:36px;min-height:36px}
+.profile-toggle-group{border:0;min-width:0;padding:0;margin:0}
+.profile-toggle-group legend{font-size:13px;line-height:1.45;padding:0;margin-bottom:4px;font-weight:500}
+.profile-segment{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:5px;background:var(--field);min-height:36px}
+.app .profile-segment label{display:grid!important;position:relative;place-items:center;margin:0!important;min-width:0;flex:1;gap:0!important;line-height:1.3;font-size:12px;cursor:pointer}
+.profile-segment label+label{border-left:1px solid var(--line)}
+.profile-segment input{position:absolute!important;opacity:0;width:1px!important;height:1px!important;min-width:0!important}
+.profile-segment label:has(input:checked){background:var(--select);color:var(--text);font-weight:650}
+.profile-segment label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+.app [data-tac-task-window]:has(input.sftp-profile-reset:checked) .utility-minimize{display:none!important}
+.profile-memo-indicator{font-size:11px;margin-left:4px;color:var(--muted);flex:none;line-height:1.2;vertical-align:middle}
+.app .tabbar{height:42px;min-height:42px;align-items:stretch}
+.app .tab-scroll{align-items:stretch}
+.app .tab{height:41px;min-width:116px;max-width:230px;align-items:center}
+.app .tab-select{height:40px;min-width:0;gap:6px;padding:0 8px;align-items:center}
+.app .tab-select .tab-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.app .tab-select .badge,.app .tab-select .dot,.app .tab-select .profile-memo-indicator{flex:none}
+.app .tab>.close{width:25px;height:26px;flex:none;margin-right:3px;border-radius:5px;align-self:center}
+.app .tab>.close:hover:not(:disabled){background:var(--hover);color:var(--text)}
+.app .tab.selected{box-shadow:inset 0 2px var(--accent)}
+.app .tab-new{height:41px;min-width:40px;padding:0 10px;display:grid;place-items:center}
+.app .tab-select:focus-visible,.app .tab>.close:focus-visible{outline-offset:-3px}
+.app .tab-scroll .tab .close{flex:0 0 25px;width:25px;min-width:25px;height:26px;min-height:26px;margin:0 3px 0 1px;border-radius:5px}
+.app .tab-scroll .tab-select>.profile-memo-indicator{flex:0 0 auto;max-width:16px;margin:0}
+.app .tab-scroll .tab-select>.tab-title{flex:1 1 auto;max-width:120px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* v75 compact property inputs and actual memo affordances */
+.app .profile-editor .profile-name-tags,.app .profile-editor .profile-user-password{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px;align-items:start}
+.app .profile-editor .profile-host-port{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.app .profile-editor .profile-host-port label:last-child{max-width:94px}
+.app .profile-editor .profile-user-password>div>label{margin-top:9px;gap:4px;line-height:1.45}
+.app .profile-editor .new-profile-password{height:40px;min-height:40px;width:100%;min-width:0;box-sizing:border-box}
+.app .profile-editor .new-profile-password-consent{margin-top:5px!important;font-size:11px}
+.app .profile-editor .profile-inheritance{margin-top:3px}
+.profile-simple-toggle{display:flex;align-items:center;gap:8px;min-height:36px}
+.profile-simple-toggle button[role=switch]{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:5px;background:var(--field);color:var(--text);height:36px;padding:0 9px}
+.simple-toggle-track{display:inline-block;width:28px;height:16px;background:var(--line);border-radius:10px;position:relative}
+.simple-toggle-track:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--muted)}
+[role=switch][aria-checked=true] .simple-toggle-track{background:var(--accent)}
+[role=switch][aria-checked=true] .simple-toggle-track:after{left:14px;background:var(--field)}
+.toggle-reset,.toggle-inherited{color:var(--muted);font-size:11px;background:none;border:0;padding:3px}
+.toggle-reset{text-decoration:underline}
+.app button.memo-badge{flex:0 0 20px;width:20px;min-width:20px;height:24px;min-height:24px;display:grid;place-items:center;padding:0;margin:0 3px;border:0;background:none;color:var(--muted);border-radius:4px;font-size:14px}
+.app button.memo-badge:hover{background:var(--hover);color:var(--text)}
+.app .open-session-row{display:flex;align-items:center;min-width:0}
+.app .open-session-row>.host,.app .tree-profile>.host{flex:1;min-width:0}
+.app .memo-read-panel h3{font-size:13px;line-height:1.4;margin:8px 0;color:var(--text)}
+.app .memo-read-panel .memo-read-text{width:100%;min-height:105px;box-sizing:border-box;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:10px;resize:vertical;user-select:text}
+
+.app .top-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto;min-width:0}
+.app .top-theme-toggle{width:32px;height:32px;min-width:32px;min-height:32px;display:grid;place-items:center;border-radius:5px;padding:0}
+.app .top-theme-toggle svg{width:18px;height:18px}
+
+/* v77 common profile/quick form rhythm */
+.app .tabbar>.top-theme-toggle{width:40px;height:41px;min-width:40px;min-height:41px;flex:0 0 40px;padding:0;display:grid;place-items:center;border-radius:0}
+.app .tabbar>.top-theme-toggle svg{width:18px;height:18px}
+.app .quick-connect .quick-name-tags,.app .quick-connect .quick-host-port,.app .quick-connect .quick-user-password{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.app .quick-connect .quick-host-port label:last-child{max-width:94px}
+.app .quick-connect .quick-user-password>label,.app .quick-connect>.pair>label{margin-top:9px;gap:4px;line-height:1.45}
+.app .quick-connect .quick-user-password input,.app .quick-connect>.pair input{height:40px;min-height:40px;width:100%;box-sizing:border-box}
+.app .quick-connect .auth-fields .quick-user-password{margin-top:0}
+.app .profile-inheritance{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.app .profile-inheritance .profile-inherit-reset{margin-left:auto;height:27px;min-height:27px;padding:2px 8px;font-size:12px}
+.app .profile-inherit-reset[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.app :is(.profile-editor,.quick-connect) .ssh-settings[open]{padding:0 10px 10px}
+.app :is(.profile-editor,.quick-connect) .ssh-settings[open]>summary{padding:9px 0;min-height:35px}
+.app :is(.profile-editor,.quick-connect) .ssh-settings fieldset{display:grid;gap:6px;max-height:200px;overflow:auto;padding:0}
+.app :is(.profile-editor,.quick-connect) .ssh-settings label{display:grid;gap:3px;margin:0!important;font-size:12px;line-height:1.35}
+.app :is(.profile-editor,.quick-connect) .ssh-settings :is(input,select){height:32px;min-height:32px;max-width:100%;box-sizing:border-box;padding:4px 8px}
+.app :is(.profile-editor,.quick-connect) .ssh-settings .settings-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.app .profile-terminal-body .appearance-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px;align-items:end}
+.app .profile-terminal-body .appearance-four>label{margin:0!important;min-width:0;display:grid;gap:4px;font-size:12px}
+.app .profile-terminal-body .appearance-four :is(select,button[role=switch]){height:34px;min-height:34px;width:100%;max-width:100%;box-sizing:border-box}
+.app .profile-terminal-body .appearance-four legend{font-size:12px;white-space:nowrap}
+.app .profile-terminal-body .appearance-four .profile-simple-toggle button{padding:0 5px;font-size:12px;gap:4px;justify-content:center}
+.app .profile-terminal-body .appearance-four .simple-toggle-track{flex:none;width:24px}
+.app .profile-terminal-body .appearance-four [aria-checked=true] .simple-toggle-track:after{left:10px}
+.app .profile-terminal-settings{container-type:inline-size}
+@container(max-width:360px){.app .profile-terminal-body .appearance-four{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.app .profile-memo-panel.memo-edit-panel{min-height:200px;align-content:start}
+.app .memo-edit-panel>.profile-memo-note,.app .memo-edit-panel textarea.profile-memo-note{width:100%;height:92px;min-height:60px;resize:vertical;box-sizing:border-box;user-select:text;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:8px;font:inherit}
+
+.app .tree-dialog-panel:not(.serial-profile-window){align-content:start}
+
+/* v78 equal 28px title controls; glyphs same monoline size and uniform hover. */
+.app [data-tac-task-title]>.icon,.app [data-tac-task-title] .utility-window-controls>.icon{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;padding:0!important;display:grid;place-items:center;box-shadow:none;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--muted);font:16px/1 sans-serif;box-sizing:border-box}
+.app [data-tac-task-title]>.icon:hover:not(:disabled),.app [data-tac-task-title] .utility-window-controls>.icon:hover:not(:disabled){background:var(--hover);color:var(--text);border-color:transparent}
+.app [data-tac-task-title]>.icon:focus-visible,.app [data-tac-task-title] .utility-window-controls>.icon:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.app [data-tac-task-title] .utility-window-controls svg{width:15px;height:15px;min-width:15px}
+.app .profile-editor .profile-credential-inline{min-width:0}
+.app .profile-editor .profile-credential-inline>label{margin-top:9px;gap:4px;line-height:1.45}
+.app .profile-editor .profile-credential-inline .vault-actions{display:flex;gap:4px;justify-content:flex-end;margin-top:5px}
+.app .profile-editor :is(.profile-credential-inline,.new-profile-password-wrap) .password-sample,.app .profile-editor .vault-actions button{height:25px;min-height:25px;padding:2px 7px;font-size:11px}
+.app .profile-editor .profile-credential-inline .vault-inline-confirm .check{margin-top:4px;font-size:11px}
+.app .profile-editor .profile-credential-inline .vault-error{font-size:11px;margin:4px 0 0}
+
+.app .terminal-context-menu{position:fixed;z-index:90;min-width:166px;max-width:174px}
+.app .terminal-context-menu button{height:32px;min-height:32px;text-align:left}
+
+/* v86: one equal-height two-column profile form; inline secure controls are separate grid row. */
+.app .profile-editor .profile-user-password{column-gap:10px;row-gap:3px;align-items:start}
+.app .profile-editor .profile-user-password>:is(.new-profile-password-wrap,.profile-credential-inline){display:contents;border:0;padding:0;margin:0}
+.app .profile-editor .profile-user-password>:is(.new-profile-password-wrap,.profile-credential-inline)>label{margin:9px 0 0!important;gap:4px;line-height:1.45;min-width:0}
+.app .profile-editor .profile-user-password>label>input,.app .profile-editor .profile-user-password .new-profile-password{height:40px;min-height:40px;box-sizing:border-box;padding:7px 10px;width:100%;min-width:0}
+.app .profile-editor .profile-user-password :is(.new-profile-password-actions,.vault-inline-confirm,.vault-actions,.vault-error){grid-column:1/-1;min-width:0;margin:2px 0 0!important}
+.app .profile-editor .new-profile-password-actions,.app .profile-editor .vault-inline-confirm{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.app .profile-editor .new-profile-password-actions .check,.app .profile-editor .vault-inline-confirm .check{margin:0!important;line-height:1.35}
+.app .profile-editor .profile-credential-inline .vault-actions{margin:0!important;align-items:center}
+.app .profile-editor .profile-credential-inline .profile-vault-apply{margin:0}
+.app .profile-editor .profile-user-password>label,.app .profile-editor .profile-user-password>:is(.new-profile-password-wrap,.profile-credential-inline)>label{display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;font-size:13px;line-height:18px;gap:4px;padding:0;border:0;margin:9px 0 0!important}
+
+/* v87 single main Save. No permanent credential/reset action row or empty gap. */
+.app .profile-editor .profile-inheritance:empty{display:none}
+.app .profile-editor .profile-inheritance{margin:3px 0 0;min-height:0}
+.app .profile-editor .profile-user-password{row-gap:0}
+.app .profile-editor .profile-user-password .credential-context-row{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin:3px 0 0}
+.app .profile-editor .profile-user-password .credential-context-row button{height:28px;min-height:28px;padding:2px 7px;font-size:12px}
+.app .quick-save-options{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0}
+.app .quick-save-options .check{margin:0!important}
+.app .quick-save-options:not(:has(input[name=save]:checked)) .quick-skip-password{display:none}

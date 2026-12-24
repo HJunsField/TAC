@@ -1,0 +1,49 @@
+/* Symmetric scoped panes; scroll only listing, no sticky floating headers. */
+.sftp-view .sftp-pane-pair{display:grid;gap:0;min-width:0;flex:1;overflow:hidden}
+.sftp-view .sftp-pane-pair .sftp-pane{position:relative;min-width:0;overflow:hidden}
+.sftp-view .sftp-pane-pair .sftp-pane>header{height:34px;min-height:34px;padding:3px 6px;gap:4px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;box-sizing:border-box}
+.sftp-view .sftp-pane-pair .sftp-pane>header b{flex:none;font-size:12px}
+.sftp-view .sftp-pane-pair .sftp-pane>header .light-btn{height:26px;min-height:26px;font-size:11px;flex:none;padding:2px 4px}
+.sftp-view .sftp-pane-pair .sftp-pane-tools{display:flex;flex-wrap:nowrap;min-width:0;height:34px;min-height:34px;padding:3px 5px;gap:4px;overflow-x:auto;overflow-y:hidden;box-sizing:border-box;flex:none}
+.sftp-pane-tools .sftp-loaded-search{min-width:48px;width:100%;max-width:none;height:26px;flex:1 1 75px;padding:3px 5px}
+.sftp-pane-tools :is(.light-btn,.sftp-loaded-kind){height:26px;font-size:11px;flex:none;min-height:26px;padding:2px 4px;white-space:nowrap}
+.sftp-pane-tools .muted{font-size:10px;white-space:nowrap;flex:none}
+.sftp-pane-tools .sftp-top:disabled{visibility:hidden}
+.sftp-pane-pair .sftp-table-head{display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:center;height:28px;min-height:28px;flex:none;border-bottom:1px solid var(--line);background:var(--bar);font-size:12px}
+.sftp-pane-pair .sftp-table-head>b{padding:0 8px}
+.sftp-view .sftp-pane-pair .sftp-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 76px;grid-auto-rows:30px;align-content:start;align-items:stretch;gap:0;overflow:auto;flex:1;min-height:0;min-width:0}
+.sftp-view .sftp-pane-pair .sftp-grid>*{box-sizing:border-box;min-height:30px;height:30px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.sftp-pane-pair .sftp-grid .selected,.sftp-pane-pair .sftp-grid .selected+span{background:var(--select)}
+.sftp-pane-pair .sftp-grid .sftp-empty{grid-column:1/-1;margin:0;white-space:normal;height:auto;line-height:1.4;font-size:11px}
+.sftp-pane-divider{background:var(--line);cursor:var(--tac-cursor-col-resize,col-resize);touch-action:none;align-self:stretch;outline-offset:-1px}
+.sftp-pane-divider:hover,.sftp-pane-divider:focus-visible{background:var(--accent)}
+.sftp-pane-pair .sftp-pane-footer,.sftp-pane-pair .sftp-local-actions{padding:4px 6px;height:32px;min-height:32px;box-sizing:border-box;display:flex;align-items:center;gap:6px;font-size:11px;flex:none;color:var(--muted)}
+.sftp-pane-pair .sftp-marquee{position:absolute;pointer-events:none;border:1px solid var(--accent);background:var(--select);opacity:.55;z-index:2;transform:translateY(96px)}
+.sftp-transfer-intent{min-width:240px;max-width:calc(100% - 24px);max-height:80%;overflow:auto}
+.sftp-transfer-intent ul{max-height:100px;overflow:auto;overflow-wrap:anywhere;padding-left:20px}
+.sftp-session .sftp-open-ssh svg,.sftp-view .sftp-open-ssh svg{width:16px;height:16px}
+.sftp-pane-pair .sftp-grid{user-select:none}
+.sftp-pane-pair .sftp-drop-active{outline:2px solid var(--accent);outline-offset:-2px}
+.sftp-drag-ghost{position:fixed;z-index:80;pointer-events:none;padding:6px 10px;border:1px solid var(--accent);border-radius:5px;background:var(--panel);color:var(--text);font-size:12px;box-shadow:0 3px 10px #0003}
+.sftp-view .sftp-pane-pair .sftp-pane>header.sftp-navline{display:grid;grid-template-columns:auto minmax(24px,1fr) repeat(4,28px);gap:4px;overflow:visible}
+.sftp-view .sftp-navline .sftp-address{box-sizing:border-box;min-width:0;width:100%;height:26px;min-height:26px;font-size:12px;padding:2px 5px;border:1px solid var(--line);border-radius:4px}
+.sftp-view .sftp-pane-pair .sftp-pane>header.sftp-navline :is(.light-btn,.sftp-nav-placeholder){height:28px;min-height:28px;width:28px;min-width:28px;box-sizing:border-box;padding:0;display:grid;place-items:center;font-size:15px}
+.sftp-view .sftp-pane-pair .sftp-pane>header.sftp-navline .sftp-location-toggle{font-size:0}
+.sftp-navline .sftp-location-toggle::after{content:"☆";font-size:15px}
+.sftp-view .sftp-pane-pair .sftp-pane .sftp-pane-tools{display:grid;grid-template-columns:minmax(48px,1fr) 58px 44px 38px 44px;gap:4px}
+.sftp-view .sftp-pane-tools .muted{text-align:center}
+.sftp-view .sftp-pane-tools .light-btn{width:100%;text-align:center}
+.sftp-view .sftp-pane-active>.sftp-navline{box-shadow:inset 2px 0 var(--accent)}
+.sftp-view>.session-head :is(.sftp-transfer-single,.sftp-disconnect,.icon){height:28px;min-height:28px;padding:0 7px;box-sizing:border-box;font-size:12px}
+.sftp-view .held-review ul{max-height:140px;overflow:auto;padding-inline-start:20px;overflow-wrap:anywhere}
+.sftp-view .held-review p{overflow-wrap:anywhere}
+.sftp-view .sftp-pane-pair .sftp-pane .sftp-pane-tools{grid-template-columns:minmax(22px,1fr) minmax(34px,58px) minmax(22px,44px) 34px 36px;overflow:hidden}
+.sftp-view .sftp-pane-pair .sftp-pane .sftp-pane-tools :is(.sftp-loaded-search,.sftp-loaded-kind){min-width:0;width:100%;box-sizing:border-box;padding-inline:3px}
+.sftp-view .sftp-pane-pair .sftp-pane .sftp-pane-tools select{padding-right:16px;background-position:right 8px center,right 4px center}
+.sftp-pane-tools .muted{overflow:hidden;text-overflow:ellipsis}
+.sftp-view .sftp-job{grid-template-columns:minmax(85px,1.3fr) minmax(65px,.8fr) minmax(40px,1fr) minmax(44px,.7fr) 44px;gap:4px;padding-inline:6px}
+.held-unknown{font-size:11px;padding:4px 8px;border-top:1px solid var(--line)}
+/* Both filename and size cells are interactive; suppress browser text/native drag. */
+.sftp-pane-pair .sftp-grid{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sftp-pane-pair .sftp-grid [data-row-id]{cursor:inherit}
+.sftp-pane-pair .sftp-grid .selected+span[data-row-id],.sftp-pane-pair .sftp-grid button.selected{cursor:grab}

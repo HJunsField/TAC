@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {pairSplit,planPaneDrop} from '../src/splitLayout.ts';
+import {PLACEMENT_PREVIEW,orderWithNewSsh,sameKeyOrder,placementTopology} from '../src/autoPlacementPolicy.ts';
+assert.deepEqual(orderWithNewSsh(['ssh:a','sftp:a','serial:mock'],'b'),['ssh:a','ssh:b','sftp:a','serial:mock']);
+assert.equal(orderWithNewSsh(['ssh:a'],'a'),null);assert.equal(orderWithNewSsh(['ssh:a','ssh:a'],'b'),null);
+assert.equal(sameKeyOrder(['ssh:a','sftp:a'],['sftp:a','ssh:a']),false);
+let split=placementTopology(null,'a',PLACEMENT_PREVIEW,'right',1000,800);assert.deepEqual(split.ids,['a',PLACEMENT_PREVIEW]);
+assert.equal(placementTopology(null,'a',PLACEMENT_PREVIEW,'right',200,800),null);
+let current=pairSplit('a','b','row');for(const id of ['c','d','e','f','g','h'])current=planPaneDrop(current,'a',id,current.ids.at(-1),'bottom').layout;assert.equal(current.ids.length,8);
+assert.equal(placementTopology(current,'a',PLACEMENT_PREVIEW,'right',10000,10000),null);
+console.log('PASS exact actor insertion order, duplicate/stale keys, placement geometry and eight-pane cap');

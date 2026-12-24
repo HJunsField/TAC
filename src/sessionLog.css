@@ -1,0 +1,20 @@
+.session-log-overlay{z-index:70}
+.session-log-panel{width:min(880px,96vw);max-height:86vh;min-height:min(320px,86vh);display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);overflow:auto;overscroll-behavior:contain}
+.session-log-panel h2,.session-log-panel p{margin:0}
+.session-log-toolbar,.session-log-meta,.session-log-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}
+.session-log-toolbar select,.session-log-toolbar input{flex:1;min-width:140px;padding:6px 8px;background:var(--field);border:1px solid var(--line);border-radius:5px;color:var(--text)}
+.session-log-toolbar button,.session-log-footer button{min-height:29px;padding:5px 9px;border:1px solid var(--line);border-radius:5px}
+.session-log-toolbar button[aria-pressed=true]{background:var(--select);color:var(--accent);border-color:var(--accent)}
+.session-log-note,.session-log-notice,.session-log-meta,.session-log-footer{font-size:12px;color:var(--text);flex:none}
+.session-log-note,.session-log-notice{background:var(--bar);border-left:3px solid var(--accent);padding:7px}
+.session-log-meta,.session-log-footer{justify-content:space-between}
+.session-log-lines,.session-log-empty{background:var(--field);border:1px solid var(--line);border-radius:5px;min-height:90px;max-height:48vh;overflow:auto;padding:8px;color:var(--text)}
+.session-log-lines{font:12px/1.65 Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace}
+.session-log-line{display:grid;grid-template-columns:42px minmax(0,1fr);gap:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.session-log-num{color:var(--muted);user-select:none;text-align:right}
+.session-log-line mark{background:var(--accent);color:var(--bg);border-radius:2px}
+.session-log-panel button:focus-visible,.session-log-panel input:focus-visible,.session-log-panel select:focus-visible,.session-log-lines:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* Compact initial view; resizing is visual only (session data/search limits unchanged). */
+.session-log-panel{width:min(620px,94vw);height:min(320px,72vh);min-height:min(260px,72vh);max-width:96vw;max-height:86vh;resize:both;gap:8px;padding:12px}
+.session-log-lines,.session-log-empty{flex:1 0 90px;max-height:none;min-height:90px}
+.session-log-note,.session-log-notice{padding:5px 7px}

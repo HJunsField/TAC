@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import {BELL_INTERVAL_MS,BELL_CUE_MS,newBellGate,acceptBell,reconcileBell,clearBell,finishBell,visibleBell} from '../src/visualBellPolicy.ts';
+const good={enabled:true,main:true,ownerProven:true,activeSelected:true,visible:true,stateActive:true,documentVisible:true,windowFocused:true,instanceId:'first'};
+for(const key of ['enabled','main','ownerProven','activeSelected','visible','stateActive','documentVisible','windowFocused']){for(const value of [false,null,undefined,1])assert.equal(acceptBell(newBellGate(),{...good,[key]:value},0).accepted,null)}
+for(const id of ['',null,'x'.repeat(129)])assert.equal(acceptBell(newBellGate(),{...good,instanceId:id},0).accepted,null);
+let {gate,accepted}=acceptBell(newBellGate(),good,0);assert.deepEqual(accepted,{instanceId:'first',token:1,until:BELL_CUE_MS});assert.equal(visibleBell(gate,good,BELL_CUE_MS-1)?.token,1);assert.equal(visibleBell(gate,good,BELL_CUE_MS),null);
+for(let n=1;n<600;n++){const r=acceptBell(gate,good,n);assert.equal(r.accepted,null);gate=r.gate}assert.equal(gate.lastAccepted,0);assert.equal(gate.cue,null);
+const second={...good,instanceId:'second'};assert.equal(acceptBell(gate,second,599).accepted,null);({gate,accepted}=acceptBell(gate,second,600));assert.equal(accepted.token,2);assert.equal(visibleBell(gate,good,601),null);assert.equal(visibleBell(gate,second,601)?.token,2);
+assert.equal(clearBell(gate,'first'),gate);assert.equal(finishBell(gate,'second',1,900),gate);assert.equal(finishBell(gate,'first',2,900),gate);assert.equal(finishBell(gate,'second',2,700),gate);assert.equal(finishBell(gate,'second',2,780).cue,null);
+for(const key of ['enabled','ownerProven','visible','activeSelected','documentVisible','windowFocused','stateActive','main']){const lost=reconcileBell(gate,{...second,[key]:false},601);assert.equal(lost.cue,null);assert.equal(lost.lastAccepted,600);assert.equal(visibleBell(lost,second,602),null);assert.equal(acceptBell(lost,second,1199).accepted,null);assert.equal(acceptBell(lost,second,1200).accepted.token,3)}
+assert.equal(reconcileBell(gate,{...good,visible:false},601),gate);assert.equal(clearBell(gate,'second').cue,null);assert.equal(clearBell(gate,'second').lastAccepted,600);
+for(const t of [-1,NaN,Infinity,599,Number.MAX_SAFE_INTEGER])assert.equal(acceptBell(gate,second,t).accepted,null);
+assert.equal(BELL_INTERVAL_MS,600);assert.ok(BELL_CUE_MS<=200);assert.equal(acceptBell(newBellGate(),good,0).accepted.until,180);
+console.log('PASS opt-in + foreground selected/visible/native owner+active gates, 599 dropped burst events, global cross-tab cooldown, 180ms cue, stale timeout/foreign cleanup and lifecycle ABA guard');

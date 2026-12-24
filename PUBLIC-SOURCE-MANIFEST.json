@@ -1,5 +1,5 @@
 {
-  "checkpoint": "v99 Windows development source preview + Ubuntu verification notes",
+  "checkpoint": "v99 experimental Ubuntu dialog warmup candidate, not accepted",
   "files": [
     {
       "file": ".gitignore",
@@ -832,6 +832,11 @@
       "sha256": "0c1b77d0e1f37adfb8dc7ed7cdfe0fcb0c8a62914ca8785e193711de2db82062"
     },
     {
+      "file": "src/dialogWarmup.ts",
+      "bytes": 955,
+      "sha256": "4775bf76e1809f11db1d62f6ba7b7fee28bfa065257eac3944523e572e629372"
+    },
+    {
       "file": "src/floatingResize.css",
       "bytes": 3962,
       "sha256": "ed42fff77a74d19b76fdc3377801f53dcaf304bc020a86522d75c7b1e5798c63"
@@ -858,8 +863,8 @@
     },
     {
       "file": "src/main.tsx",
-      "bytes": 178289,
-      "sha256": "5731258011cb2b111d622bfd9992d7b61841ce2931b09071e79b16686ebad020"
+      "bytes": 178837,
+      "sha256": "b7e70476e741dca365a535a90f9a6467f174fad4f0eb12cc308f0862b41fae12"
     },
     {
       "file": "src/multiSplit.css",
@@ -1115,6 +1120,11 @@
       "file": "tests/dev-probe-gate.test.mjs",
       "bytes": 982,
       "sha256": "d38d6543d4d9afc78e7c26d3cee8102b7f81d5fd164e453bb80f7ea8e92f1818"
+    },
+    {
+      "file": "tests/dialog-warmup.test.mjs",
+      "bytes": 2225,
+      "sha256": "e23ab01a27603be570bfee606a27b1295ab9e729985c97b17685b8cdfe19d42d"
     },
     {
       "file": "tests/import-selection.test.mjs",

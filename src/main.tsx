@@ -30,8 +30,11 @@ import {InheritedToggle} from './ProfileFormControls';
 import HomeQuickActions from './HomeQuickActions';
 import KeyboardPromptDialog from './KeyboardPromptDialog';
 const KnownHostsDialog=lazy(()=>import('./KnownHostsDialog'));
-const AppearanceDialog=lazy(()=>import('./AppearanceDialog'));
-const SessionLogDialog=lazy(()=>import('./SessionLogDialog'));
+import {memoizedDialogLoader,scheduleUtilityDialogWarmup} from './dialogWarmup';
+const loadAppearanceDialog=memoizedDialogLoader(()=>import('./AppearanceDialog'));
+const AppearanceDialog=lazy(loadAppearanceDialog);
+const loadSessionLogDialog=memoizedDialogLoader(()=>import('./SessionLogDialog'));
+const SessionLogDialog=lazy(loadSessionLogDialog);
 const SnippetDialog=lazy(()=>import('./SnippetDialog'));
 const WorkspaceDialog=lazy(()=>import('./WorkspaceDialog'));
 import type {WorkspaceCapture,WorkspaceDraft,WorkspacePreview} from './WorkspaceDialog';
@@ -761,7 +764,14 @@ if(isNative()&&!child){
  const root=document.documentElement;
  if(/Linux/i.test(navigator.platform||navigator.userAgent))root.dataset.tacUiCompat='pending';
  void invoke<boolean>('ui_compatibility_mode').then(enabled=>{
-  if(enabled===true)root.dataset.tacUiCompat='software';else delete root.dataset.tacUiCompat;
+  if(enabled===true){
+   root.dataset.tacUiCompat='software';
+   scheduleUtilityDialogWarmup([loadAppearanceDialog,loadSessionLogDialog],{
+    visible:()=>document.visibilityState==='visible',
+    after:(ms,cb)=>{window.setTimeout(cb,ms)},
+    idle:cb=>{if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(()=>cb());else window.setTimeout(cb,0)}
+   });
+  }else delete root.dataset.tacUiCompat;
  }).catch(()=>{delete root.dataset.tacUiCompat});
 }
 createRoot(document.getElementById('root')!).render(sftpChild?<SftpChildApp/>:child?<ChildApp/>:<App/>);

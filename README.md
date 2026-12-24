@@ -23,6 +23,9 @@ cargo build --locked --offline --manifest-path src-tauri/Cargo.toml --bin tac-wo
 
 캐시가 없으면 필요한 개발 의존성을 먼저 준비하세요. 실제 사용자 데이터를 사용하는 앱 시작/설치 및 운영 적합성은 아직 검증되지 않았습니다. 기존 설치나 사용자 데이터를 덮어쓰지 마세요.
 
+## Ubuntu 개발 검증 (2026-12-24)
+Ubuntu 22.04 VMware 환경에서 프론트엔드와 Rust 개발 빌드가 성공했습니다. 렌더링 우회 설정에서 화면은 정상 표시되었으나 초기 UI 지연은 남아 있으며, 별도 실험 후보의 최적화 빌드는 실행 비교 대기 상태입니다. [Ubuntu 검증 결과와 제한](docs/UBUNTU-VERIFICATION-2026-12-24.md)
+
 ## 검증 상태
 [개발 검증과 알려진 제한](docs/VERIFICATION.md) · [구성](docs/ARCHITECTURE.md) · [개발 변경 기록](docs/RELEASE-NOTES.md) · [의존성 및 권리](docs/DEPENDENCIES.md)
 
